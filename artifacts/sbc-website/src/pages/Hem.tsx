@@ -18,7 +18,7 @@ export default function Hem() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 text-center">
           <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-20 w-auto mx-auto mb-8" />
           <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight sbc-text-gradient mb-6">
-            Sveriges<br />Beatboxgemenskap
+            Swedish Beatbox Community
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
             Vi förenar, lyfter och inspirerar alla som älskar beatboxing i Sverige. 
