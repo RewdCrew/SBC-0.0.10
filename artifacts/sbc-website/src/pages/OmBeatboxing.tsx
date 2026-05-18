@@ -42,24 +42,6 @@ export default function OmBeatboxing() {
 
         <div className="space-y-6">
           <div className="rounded-xl border border-border bg-card p-6">
-            <h3 className="font-bold text-lg mb-4">Grundläggande tekniker</h3>
-            <ul className="space-y-3">
-              {[
-                { name: "Bastrumma (Classic Kick)", desc: "Grundläget för all beatboxing. Skapas med en explosiv 'b'-liknande rörelse." },
-                { name: "Hi-hat", desc: "Snabba, skarpa ljud med tungan och tänderna. Grunden för rytmen." },
-                { name: "Snara (Snare)", desc: "En sprängande 'psh'-ljud som imiterar snaretrumlans smäll." },
-                { name: "Inandning (Inward sounds)", desc: "Ljud skapade vid inandning – ger beatboxaren möjlighet att hålla rytmen utan pauser." },
-                { name: "Bas (Bass oscillation)", desc: "Djupa, vibrerande ljud som imiterar elbas eller subwoofer." },
-              ].map((t) => (
-                <li key={t.name} className="flex flex-col">
-                  <span className="font-semibold text-sm text-primary">{t.name}</span>
-                  <span className="text-sm text-muted-foreground">{t.desc}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-6">
             <h3 className="font-bold text-lg mb-4">Tävlingsformat</h3>
             <ul className="space-y-2">
               {[
