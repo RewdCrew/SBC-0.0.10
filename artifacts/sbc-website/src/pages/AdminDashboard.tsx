@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useClerk, useUser } from "@clerk/react";
 import { Redirect } from "wouter";
 import {
@@ -27,9 +27,12 @@ import {
   X,
   Plus,
   RefreshCw,
+  Users,
+  Mail,
+  Clock,
 } from "lucide-react";
 
-type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik";
+type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik" | "anvandare";
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
@@ -376,6 +379,149 @@ function StatistikTab() {
   );
 }
 
+type AdminUser = {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  createdAt: number;
+  lastSignInAt: number | null;
+};
+
+function AnvandareTab() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+
+  const fetchUsers = () => {
+    setLoadingUsers(true);
+    fetch("/api/admin/users", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => {
+        setUsers(Array.isArray(data) ? data : []);
+        setLoadingUsers(false);
+      })
+      .catch(() => setLoadingUsers(false));
+  };
+
+  useEffect(() => { fetchUsers(); }, []);
+
+  const sendInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/admin/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Okänt fel");
+      setStatus("sent");
+      setEmail("");
+      setTimeout(() => setStatus("idle"), 4000);
+      fetchUsers();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+      setStatus("error");
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-xl font-bold mb-6">Användare & Inbjudningar</h2>
+
+      {/* Invite form */}
+      <div className="rounded-xl border border-border bg-card p-5 mb-8">
+        <h3 className="font-semibold mb-1">Bjud in ny administratör</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          En inbjudningslänk skickas till e-postadressen. Personen kan sedan logga in och
+          administrera sajten.
+        </p>
+        <form onSubmit={sendInvite} className="flex gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-[220px]">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="email"
+              required
+              placeholder="namn@exempel.se"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setStatus("idle"); }}
+              className="w-full rounded-md border border-input bg-background pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+          >
+            {status === "sending" ? "Skickar..." : "Skicka inbjudan"}
+          </button>
+        </form>
+        {status === "sent" && (
+          <p className="mt-3 text-sm text-green-400 flex items-center gap-1.5">
+            <Check className="h-4 w-4" /> Inbjudan skickad!
+          </p>
+        )}
+        {status === "error" && (
+          <p className="mt-3 text-sm text-destructive flex items-center gap-1.5">
+            <X className="h-4 w-4" /> {errorMsg}
+          </p>
+        )}
+      </div>
+
+      {/* User list */}
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-semibold">Befintliga användare</h3>
+        <button type="button" onClick={fetchUsers} className="p-2 text-muted-foreground hover:text-foreground">
+          <RefreshCw className="h-4 w-4" />
+        </button>
+      </div>
+
+      {loadingUsers ? (
+        <p className="text-muted-foreground text-sm text-center py-8">Laddar...</p>
+      ) : !users.length ? (
+        <p className="text-muted-foreground text-sm text-center py-8">Inga användare ännu.</p>
+      ) : (
+        <div className="rounded-xl border border-border overflow-hidden">
+          {users.map((u, i) => (
+            <div
+              key={u.id}
+              className={`flex items-center gap-4 px-4 py-3 ${i !== users.length - 1 ? "border-b border-border" : ""}`}
+            >
+              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-xs font-bold text-primary uppercase">
+                {(u.firstName?.[0] ?? u.email[0])}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">
+                  {u.firstName || u.lastName
+                    ? `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim()
+                    : u.email}
+                </p>
+                <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+              </div>
+              <div className="text-right flex-shrink-0 hidden sm:block">
+                {u.lastSignInAt ? (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {new Date(u.lastSignInAt).toLocaleDateString("sv-SE")}
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Aldrig inloggad</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function OversiktTab() {
   const { data: bookings } = useListBookings({});
   const { data: products } = useListProducts({});
@@ -428,6 +574,7 @@ export default function AdminDashboard() {
     { id: "produkter", label: "Produkter", icon: ShoppingBag },
     { id: "videor", label: "Videor", icon: Video },
     { id: "statistik", label: "Statistik", icon: BarChart2 },
+    { id: "anvandare", label: "Användare", icon: Users },
   ];
 
   return (
@@ -468,6 +615,7 @@ export default function AdminDashboard() {
         {tab === "produkter" && <ProductsTab />}
         {tab === "videor" && <VideosTab />}
         {tab === "statistik" && <StatistikTab />}
+        {tab === "anvandare" && <AnvandareTab />}
       </div>
     </div>
   );

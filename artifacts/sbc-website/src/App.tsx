@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
@@ -78,7 +78,7 @@ const clerkAppearance = {
     socialButtonsBlockButton: "border-[hsl(240_8%_18%)] bg-[hsl(240_6%_14%)] hover:bg-[hsl(240_6%_18%)]",
     formButtonPrimary: "bg-[hsl(354_80%_50%)] hover:opacity-90",
     formFieldInput: "bg-[hsl(240_8%_20%)] border-[hsl(240_8%_24%)] text-[hsl(0_0%_93%)]",
-    footerAction: "border-t border-[hsl(240_8%_18%)]",
+    footerAction: "!hidden",
     dividerLine: "bg-[hsl(240_8%_18%)]",
     alert: "border-[hsl(354_80%_30%)] bg-[hsl(354_80%_10%)]",
     otpCodeFieldInput: "bg-[hsl(240_8%_20%)] border-[hsl(240_8%_24%)] text-[hsl(0_0%_93%)]",
@@ -90,15 +90,7 @@ const clerkAppearance = {
 function SignInPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
-    </div>
-  );
-}
-
-function SignUpPage() {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+      <SignIn routing="path" path={`${basePath}/sign-in`} />
     </div>
   );
 }
@@ -171,7 +163,6 @@ function AppRoutes() {
       </Route>
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/sign-in/*?" component={SignInPage} />
-      <Route path="/sign-up/*?" component={SignUpPage} />
       <Route>
         <PublicLayout><NotFound /></PublicLayout>
       </Route>
@@ -188,7 +179,6 @@ function ClerkProviderWithRoutes() {
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
-      signUpUrl={`${basePath}/sign-up`}
       localization={{
         signIn: {
           start: {
