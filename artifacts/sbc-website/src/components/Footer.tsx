@@ -1,0 +1,86 @@
+import { Link } from "wouter";
+import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-border bg-card mt-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="md:col-span-2">
+            <img src={sbcLogo} alt="SBC Logo" className="h-10 w-auto mb-4" />
+            <p className="text-sm text-muted-foreground max-w-xs">
+              Swedish Beatbox Community samlar alla som älskar beatboxing i Sverige. Vi arrangerar events, tävlingar och workshops.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Sidor</h3>
+            <ul className="space-y-2">
+              {[
+                { href: "/", label: "Hem" },
+                { href: "/om-beatboxing", label: "Om Beatboxing" },
+                { href: "/boka", label: "Boka" },
+                { href: "/shop", label: "Shop" },
+                { href: "/presskit", label: "Presskit" },
+              ].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Juridiskt</h3>
+            <ul className="space-y-2">
+              {[
+                { href: "/integritetspolicy", label: "Integritetspolicy" },
+                { href: "/villkor", label: "Användarvillkor" },
+              ].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-8 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Swedish Beatbox Community. Alla rättigheter förbehållna.
+          </p>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://youtube.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              YouTube
+            </a>
+            <a
+              href="https://tiktok.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              TikTok
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

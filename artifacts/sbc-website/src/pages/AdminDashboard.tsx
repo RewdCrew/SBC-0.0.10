@@ -1,0 +1,474 @@
+import { useState } from "react";
+import { useClerk, useUser } from "@clerk/react";
+import { Redirect } from "wouter";
+import {
+  useListBookings,
+  useUpdateBooking,
+  useDeleteBooking,
+  useListProducts,
+  useCreateProduct,
+  useDeleteProduct,
+  useListVideos,
+  useCreateVideo,
+  useDeleteVideo,
+  useGetAnalyticsStats,
+} from "@workspace/api-client-react";
+import {
+  LayoutDashboard,
+  Calendar,
+  ShoppingBag,
+  Video,
+  BarChart2,
+  LogOut,
+  ChevronDown,
+  ChevronUp,
+  Trash2,
+  Check,
+  X,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
+
+type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik";
+
+function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-3xl font-bold mt-1">{value}</p>
+      {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
+    </div>
+  );
+}
+
+function BookingsTab() {
+  const { data: bookings, refetch } = useListBookings({});
+  const updateBooking = useUpdateBooking({ mutation: { onSuccess: () => refetch() } });
+  const deleteBooking = useDeleteBooking({ mutation: { onSuccess: () => refetch() } });
+  const [expanded, setExpanded] = useState<number | null>(null);
+
+  const statusColor = (s: string) => {
+    if (s === "confirmed") return "text-green-400";
+    if (s === "rejected") return "text-red-400";
+    return "text-yellow-400";
+  };
+
+  const statusLabel = (s: string) => {
+    if (s === "confirmed") return "Bekräftad";
+    if (s === "rejected") return "Avvisad";
+    return "Väntar";
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold">Bokningsförfrågningar</h2>
+        <button type="button" onClick={() => refetch()} className="p-2 text-muted-foreground hover:text-foreground">
+          <RefreshCw className="h-4 w-4" />
+        </button>
+      </div>
+      {!bookings?.length && (
+        <p className="text-muted-foreground text-center py-12">Inga bokningsförfrågningar ännu.</p>
+      )}
+      <div className="space-y-3">
+        {bookings?.map((b) => (
+          <div key={b.id} className="rounded-xl border border-border bg-card overflow-hidden">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/30 transition-colors"
+              onClick={() => setExpanded(expanded === b.id ? null : b.id)}
+            >
+              <div className="flex items-center gap-4">
+                <div>
+                  <div className="font-semibold text-sm">{b.name}</div>
+                  <div className="text-xs text-muted-foreground">{b.eventType} — {b.eventDate} — {b.location}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-semibold ${statusColor(b.status)}`}>
+                  {statusLabel(b.status)}
+                </span>
+                {expanded === b.id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </div>
+            </button>
+            {expanded === b.id && (
+              <div className="border-t border-border p-4 space-y-3">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div><span className="text-muted-foreground">E-post: </span>{b.email}</div>
+                  <div><span className="text-muted-foreground">Telefon: </span>{b.phone}</div>
+                  <div><span className="text-muted-foreground">Skickat: </span>{new Date(b.createdAt).toLocaleDateString("sv-SE")}</div>
+                </div>
+                {b.message && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Meddelande:</p>
+                    <p className="text-sm bg-muted/30 rounded p-2">{b.message}</p>
+                  </div>
+                )}
+                <div className="flex items-center gap-2 pt-2">
+                  {b.status !== "confirmed" && (
+                    <button
+                      type="button"
+                      onClick={() => updateBooking.mutate({ id: b.id, data: { status: "confirmed" } })}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-green-700/20 px-3 text-xs font-semibold text-green-400 hover:bg-green-700/30 transition-colors"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Bekräfta
+                    </button>
+                  )}
+                  {b.status !== "rejected" && (
+                    <button
+                      type="button"
+                      onClick={() => updateBooking.mutate({ id: b.id, data: { status: "rejected" } })}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-red-700/20 px-3 text-xs font-semibold text-red-400 hover:bg-red-700/30 transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" /> Avvisa
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirm("Ta bort denna bokningsförfrågan?")) {
+                        deleteBooking.mutate({ id: b.id });
+                        setExpanded(null);
+                      }
+                    }}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-destructive/20 px-3 text-xs font-semibold text-destructive hover:bg-destructive/30 transition-colors ml-auto"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Ta bort
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProductsTab() {
+  const { data: products, refetch } = useListProducts({});
+  const createProduct = useCreateProduct({ mutation: { onSuccess: () => { refetch(); setForm({ name: "", description: "", price: "", imageUrl: "", active: true }); setAdding(false); } } });
+  const deleteProduct = useDeleteProduct({ mutation: { onSuccess: () => refetch() } });
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ name: "", description: "", price: "", imageUrl: "", active: true });
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold">Produkter</h2>
+        <button
+          type="button"
+          onClick={() => setAdding(!adding)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90"
+        >
+          <Plus className="h-3.5 w-3.5" /> Ny produkt
+        </button>
+      </div>
+
+      {adding && (
+        <form
+          className="mb-6 rounded-xl border border-border bg-card p-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            createProduct.mutate({ data: { name: form.name, description: form.description, price: parseFloat(form.price), imageUrl: form.imageUrl || undefined, active: form.active } });
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              placeholder="Namn *"
+              required
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <input
+              placeholder="Pris (kr) *"
+              required
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+          <input
+            placeholder="Beskrivning"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <input
+            placeholder="Bild-URL (valfritt)"
+            value={form.imageUrl}
+            onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <div className="flex gap-2">
+            <button type="submit" disabled={createProduct.isPending} className="h-8 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+              {createProduct.isPending ? "Sparar..." : "Spara"}
+            </button>
+            <button type="button" onClick={() => setAdding(false)} className="h-8 rounded-md border border-border px-4 text-xs font-semibold hover:bg-secondary">
+              Avbryt
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!products?.length && <p className="text-muted-foreground text-center py-12">Inga produkter ännu.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {products?.map((p) => (
+          <div key={p.id} className="rounded-xl border border-border bg-card p-4">
+            {p.imageUrl && <img src={p.imageUrl} alt={p.name} className="w-full aspect-square object-cover rounded-lg mb-3" />}
+            <h3 className="font-semibold">{p.name}</h3>
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
+            <div className="flex items-center justify-between mt-3">
+              <span className="font-bold text-primary">{p.price.toFixed(0)} kr</span>
+              <button
+                type="button"
+                onClick={() => { if (confirm("Ta bort produkten?")) deleteProduct.mutate({ id: p.id }); }}
+                className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function VideosTab() {
+  const { data: videos, refetch } = useListVideos();
+  const createVideo = useCreateVideo({ mutation: { onSuccess: () => { refetch(); setForm({ title: "", youtubeId: "", description: "", featured: false }); setAdding(false); } } });
+  const deleteVideo = useDeleteVideo({ mutation: { onSuccess: () => refetch() } });
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ title: "", youtubeId: "", description: "", featured: false });
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold">Videor</h2>
+        <button
+          type="button"
+          onClick={() => setAdding(!adding)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90"
+        >
+          <Plus className="h-3.5 w-3.5" /> Lägg till video
+        </button>
+      </div>
+
+      {adding && (
+        <form
+          className="mb-6 rounded-xl border border-border bg-card p-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            createVideo.mutate({ data: form });
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              placeholder="Titel *"
+              required
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <input
+              placeholder="YouTube Video ID *"
+              required
+              value={form.youtubeId}
+              onChange={(e) => setForm((f) => ({ ...f, youtubeId: e.target.value }))}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+          <input
+            placeholder="Beskrivning (valfritt)"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(e) => setForm((f) => ({ ...f, featured: e.target.checked }))}
+              className="h-4 w-4 accent-primary"
+            />
+            Visa som utvald video
+          </label>
+          <div className="flex gap-2">
+            <button type="submit" disabled={createVideo.isPending} className="h-8 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+              {createVideo.isPending ? "Sparar..." : "Spara"}
+            </button>
+            <button type="button" onClick={() => setAdding(false)} className="h-8 rounded-md border border-border px-4 text-xs font-semibold hover:bg-secondary">
+              Avbryt
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!videos?.length && <p className="text-muted-foreground text-center py-12">Inga videor ännu.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {videos?.map((v) => (
+          <div key={v.id} className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="aspect-video">
+              <iframe
+                src={`https://www.youtube.com/embed/${v.youtubeId}`}
+                title={v.title}
+                className="h-full w-full"
+                allowFullScreen
+              />
+            </div>
+            <div className="p-3 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="font-semibold text-sm truncate">{v.title}</p>
+                {v.featured && <span className="text-xs text-primary">Utvald</span>}
+              </div>
+              <button
+                type="button"
+                onClick={() => { if (confirm("Ta bort videon?")) deleteVideo.mutate({ id: v.id }); }}
+                className="p-1.5 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StatistikTab() {
+  const { data: stats, isLoading } = useGetAnalyticsStats({ days: 30 });
+
+  if (isLoading) return <div className="text-center py-12 text-muted-foreground">Laddar statistik...</div>;
+
+  return (
+    <div>
+      <h2 className="text-xl font-bold mb-6">Statistik (senaste 30 dagarna)</h2>
+      {!stats ? (
+        <p className="text-muted-foreground text-center py-12">Ingen data ännu.</p>
+      ) : (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard label="Totala sidvisningar" value={stats.totalPageViews} />
+            <StatCard label="Unika sidor besökta" value={stats.uniquePages} />
+          </div>
+          {stats.topPages.length > 0 && (
+            <div className="rounded-xl border border-border bg-card p-5">
+              <h3 className="font-semibold mb-4">Populäraste sidor</h3>
+              <div className="space-y-2">
+                {stats.topPages.map((p) => (
+                  <div key={p.page} className="flex items-center gap-3">
+                    <span className="text-sm flex-1 truncate text-muted-foreground">{p.page}</span>
+                    <span className="text-sm font-semibold">{p.views} visningar</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OversiktTab() {
+  const { data: bookings } = useListBookings({});
+  const { data: products } = useListProducts({});
+  const { data: videos } = useListVideos();
+
+  return (
+    <div>
+      <h2 className="text-xl font-bold mb-6">Översikt</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <StatCard label="Bokningsförfrågningar" value={bookings?.length ?? 0} sub={`${bookings?.filter((b) => b.status === "pending").length ?? 0} väntar`} />
+        <StatCard label="Produkter" value={products?.length ?? 0} sub={`${products?.filter((p) => p.active).length ?? 0} aktiva`} />
+        <StatCard label="Videor" value={videos?.length ?? 0} />
+        <StatCard label="Bekräftade bokningar" value={bookings?.filter((b) => b.status === "confirmed").length ?? 0} />
+      </div>
+
+      {/* Pending bookings */}
+      {bookings?.filter((b) => b.status === "pending").length ? (
+        <div className="rounded-xl border border-yellow-900/30 bg-yellow-900/10 p-4">
+          <p className="text-sm font-semibold text-yellow-400 mb-2">
+            {bookings.filter((b) => b.status === "pending").length} bokningsförfrågningar väntar på svar
+          </p>
+          <p className="text-xs text-muted-foreground">Gå till Bokningar-fliken för att hantera dem.</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default function AdminDashboard() {
+  const { isSignedIn, isLoaded } = useUser();
+  const { signOut } = useClerk();
+  const [tab, setTab] = useState<Tab>("oversikt");
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-muted-foreground">Laddar...</div>
+      </div>
+    );
+  }
+
+  if (!isSignedIn) {
+    return <Redirect to="/sign-in" />;
+  }
+
+  const tabs: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
+    { id: "oversikt", label: "Översikt", icon: LayoutDashboard },
+    { id: "bokningar", label: "Bokningar", icon: Calendar },
+    { id: "produkter", label: "Produkter", icon: ShoppingBag },
+    { id: "videor", label: "Videor", icon: Video },
+    { id: "statistik", label: "Statistik", icon: BarChart2 },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="border-b border-border bg-card px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+        <h1 className="text-lg font-bold">Admin Dashboard</h1>
+        <button
+          type="button"
+          onClick={() => signOut({ redirectUrl: basePath || "/" })}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <LogOut className="h-4 w-4" /> Logga ut
+        </button>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        {/* Tabs */}
+        <div className="flex gap-1 mb-8 overflow-x-auto pb-1">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors ${
+                tab === t.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              }`}
+            >
+              <t.icon className="h-4 w-4" />
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "oversikt" && <OversiktTab />}
+        {tab === "bokningar" && <BookingsTab />}
+        {tab === "produkter" && <ProductsTab />}
+        {tab === "videor" && <VideosTab />}
+        {tab === "statistik" && <StatistikTab />}
+      </div>
+    </div>
+  );
+}

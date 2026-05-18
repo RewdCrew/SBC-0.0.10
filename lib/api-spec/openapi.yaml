@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Swedish Beatbox Community API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: bookings
+    description: Booking requests
+  - name: products
+    description: Shop products
+  - name: videos
+    description: YouTube video links
+  - name: presskit
+    description: Press kit assets
+  - name: content
+    description: Editable site content
+  - name: seo
+    description: SEO metadata per page
+  - name: analytics
+    description: Basic analytics
+  - name: beatboxers
+    description: Beatboxer profiles (future map feature)
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +39,1106 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Bookings ──────────────────────────────────────────────────────────────
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings (admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: eventType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Submit a booking request (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/stats:
+    get:
+      operationId: getBookingStats
+      tags: [bookings]
+      summary: Booking statistics for admin dashboard
+      responses:
+        "200":
+          description: Booking stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingStats"
+
+  "/bookings/{id}":
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a single booking (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update booking status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    delete:
+      operationId: deleteBooking
+      tags: [bookings]
+      summary: Delete a booking (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Products ──────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      parameters:
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  "/products/{id}":
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Videos ────────────────────────────────────────────────────────────────
+  /videos:
+    get:
+      operationId: listVideos
+      tags: [videos]
+      summary: List video links
+      responses:
+        "200":
+          description: List of videos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Video"
+    post:
+      operationId: createVideo
+      tags: [videos]
+      summary: Add a video link (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInput"
+      responses:
+        "201":
+          description: Created video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Video"
+
+  "/videos/{id}":
+    patch:
+      operationId: updateVideo
+      tags: [videos]
+      summary: Update a video link (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoUpdate"
+      responses:
+        "200":
+          description: Updated video
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Video"
+    delete:
+      operationId: deleteVideo
+      tags: [videos]
+      summary: Delete a video link (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Press Kit ─────────────────────────────────────────────────────────────
+  /presskit:
+    get:
+      operationId: listPresskitAssets
+      tags: [presskit]
+      summary: List press kit assets
+      responses:
+        "200":
+          description: List of assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PresskitAsset"
+    post:
+      operationId: createPresskitAsset
+      tags: [presskit]
+      summary: Add a press kit asset (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresskitAssetInput"
+      responses:
+        "201":
+          description: Created asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresskitAsset"
+
+  "/presskit/{id}":
+    patch:
+      operationId: updatePresskitAsset
+      tags: [presskit]
+      summary: Update a press kit asset (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresskitAssetUpdate"
+      responses:
+        "200":
+          description: Updated asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresskitAsset"
+    delete:
+      operationId: deletePresskitAsset
+      tags: [presskit]
+      summary: Delete a press kit asset (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Site Content ──────────────────────────────────────────────────────────
+  /content:
+    get:
+      operationId: listContent
+      tags: [content]
+      summary: List all editable site content sections
+      responses:
+        "200":
+          description: All content entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiteContent"
+
+  "/content/{section}":
+    get:
+      operationId: getContent
+      tags: [content]
+      summary: Get content for a specific section
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Section content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteContent"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertContent
+      tags: [content]
+      summary: Create or update a section content (admin)
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteContentInput"
+      responses:
+        "200":
+          description: Upserted content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteContent"
+
+  # ── SEO Metadata ──────────────────────────────────────────────────────────
+  /seo:
+    get:
+      operationId: listSeoMetadata
+      tags: [seo]
+      summary: List all SEO metadata entries
+      responses:
+        "200":
+          description: All SEO metadata
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeoMetadata"
+
+  "/seo/{page}":
+    get:
+      operationId: getSeoMetadata
+      tags: [seo]
+      summary: Get SEO metadata for a page
+      parameters:
+        - name: page
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: SEO metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoMetadata"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertSeoMetadata
+      tags: [seo]
+      summary: Create or update SEO metadata for a page (admin)
+      parameters:
+        - name: page
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeoMetadataInput"
+      responses:
+        "200":
+          description: Upserted SEO metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoMetadata"
+
+  # ── Analytics ─────────────────────────────────────────────────────────────
+  /analytics/event:
+    post:
+      operationId: trackEvent
+      tags: [analytics]
+      summary: Track a page view or custom event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyticsEventInput"
+      responses:
+        "201":
+          description: Event tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsEvent"
+
+  /analytics/stats:
+    get:
+      operationId: getAnalyticsStats
+      tags: [analytics]
+      summary: Get analytics summary (admin)
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analytics stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsStats"
+
+  # ── Beatboxer Profiles (future map feature) ───────────────────────────────
+  /beatboxers:
+    get:
+      operationId: listBeatboxers
+      tags: [beatboxers]
+      summary: List beatboxer profiles
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of beatboxers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Beatboxer"
+    post:
+      operationId: createBeatboxer
+      tags: [beatboxers]
+      summary: Create a beatboxer profile (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeatboxerInput"
+      responses:
+        "201":
+          description: Created beatboxer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beatboxer"
+
+  "/beatboxers/{id}":
+    get:
+      operationId: getBeatboxer
+      tags: [beatboxers]
+      summary: Get a beatboxer profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Beatboxer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beatboxer"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBeatboxer
+      tags: [beatboxers]
+      summary: Update a beatboxer profile (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeatboxerUpdate"
+      responses:
+        "200":
+          description: Updated beatboxer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beatboxer"
+    delete:
+      operationId: deleteBeatboxer
+      tags: [beatboxers]
+      summary: Delete a beatboxer profile (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Booking:
+      type: object
+      required: [id, name, email, phone, eventType, location, eventDate, message, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        eventType:
+          type: string
+        location:
+          type: string
+        eventDate:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        adminNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [name, email, phone, eventType, location, eventDate, message]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+        eventType:
+          type: string
+          minLength: 1
+        location:
+          type: string
+          minLength: 1
+        eventDate:
+          type: string
+          minLength: 1
+        message:
+          type: string
+
+    BookingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        adminNotes:
+          type: string
+
+    BookingStats:
+      type: object
+      required: [total, pending, confirmed, rejected, byEventType]
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        confirmed:
+          type: integer
+        rejected:
+          type: integer
+        byEventType:
+          type: array
+          items:
+            type: object
+            required: [eventType, count]
+            properties:
+              eventType:
+                type: string
+              count:
+                type: integer
+
+    Product:
+      type: object
+      required: [id, name, description, price, active, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        imageUrl:
+          type: ["string", "null"]
+        cloudinaryPublicId:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [name, description, price]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        price:
+          type: number
+          minimum: 0
+        imageUrl:
+          type: string
+        cloudinaryPublicId:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        imageUrl:
+          type: string
+        cloudinaryPublicId:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    Video:
+      type: object
+      required: [id, title, youtubeId, featured, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        youtubeId:
+          type: string
+        description:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    VideoInput:
+      type: object
+      required: [title, youtubeId]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        youtubeId:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    VideoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        youtubeId:
+          type: string
+        description:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    PresskitAsset:
+      type: object
+      required: [id, title, assetType, url, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        assetType:
+          type: string
+        url:
+          type: string
+        cloudinaryPublicId:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    PresskitAssetInput:
+      type: object
+      required: [title, assetType, url]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        assetType:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          minLength: 1
+        cloudinaryPublicId:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+
+    PresskitAssetUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        assetType:
+          type: string
+        url:
+          type: string
+        cloudinaryPublicId:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+
+    SiteContent:
+      type: object
+      required: [id, section, updatedAt]
+      properties:
+        id:
+          type: integer
+        section:
+          type: string
+        title:
+          type: ["string", "null"]
+        body:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        cloudinaryPublicId:
+          type: ["string", "null"]
+        metadata:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    SiteContentInput:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        imageUrl:
+          type: string
+        cloudinaryPublicId:
+          type: string
+        metadata:
+          type: string
+
+    SeoMetadata:
+      type: object
+      required: [id, page, title, description, updatedAt]
+      properties:
+        id:
+          type: integer
+        page:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        ogTitle:
+          type: ["string", "null"]
+        ogDescription:
+          type: ["string", "null"]
+        ogImage:
+          type: ["string", "null"]
+        keywords:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    SeoMetadataInput:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        ogTitle:
+          type: string
+        ogDescription:
+          type: string
+        ogImage:
+          type: string
+        keywords:
+          type: string
+
+    AnalyticsEvent:
+      type: object
+      required: [id, eventType, page, createdAt]
+      properties:
+        id:
+          type: integer
+        eventType:
+          type: string
+        page:
+          type: string
+        metadata:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AnalyticsEventInput:
+      type: object
+      required: [eventType, page]
+      properties:
+        eventType:
+          type: string
+          minLength: 1
+        page:
+          type: string
+          minLength: 1
+        metadata:
+          type: string
+
+    AnalyticsStats:
+      type: object
+      required: [totalPageViews, uniquePages, topPages, recentActivity]
+      properties:
+        totalPageViews:
+          type: integer
+        uniquePages:
+          type: integer
+        topPages:
+          type: array
+          items:
+            type: object
+            required: [page, views]
+            properties:
+              page:
+                type: string
+              views:
+                type: integer
+        recentActivity:
+          type: array
+          items:
+            type: object
+            required: [date, views]
+            properties:
+              date:
+                type: string
+              views:
+                type: integer
+
+    Beatboxer:
+      type: object
+      required: [id, displayName, city, tags, bookingAvailable, active, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        city:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        tags:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        instagramUrl:
+          type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
+        tiktokUrl:
+          type: ["string", "null"]
+        bookingAvailable:
+          type: boolean
+        active:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BeatboxerInput:
+      type: object
+      required: [displayName, city]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+        city:
+          type: string
+          minLength: 1
+        latitude:
+          type: number
+        longitude:
+          type: number
+        tags:
+          type: string
+        imageUrl:
+          type: string
+        instagramUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        tiktokUrl:
+          type: string
+        bookingAvailable:
+          type: boolean
+        active:
+          type: boolean
+
+    BeatboxerUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        tags:
+          type: string
+        imageUrl:
+          type: string
+        instagramUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        tiktokUrl:
+          type: string
+        bookingAvailable:
+          type: boolean
+        active:
+          type: boolean

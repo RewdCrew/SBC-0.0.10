@@ -1,0 +1,204 @@
+Build a modern full-stack website for the Swedish Beatbox Community using:
+
+* Next.js
+* Tailwind CSS
+* TypeScript
+* PostgreSQL with Neon
+* Optimized for the free versions of Neon and Render
+* Mobile-first responsive design
+* PWA support
+* Dark/light mode (dark mode as default)
+
+IMPORTANT:
+
+* The entire website should be in Swedish
+* All text, buttons, forms, navigation, and admin content should use Swedish language
+* Structure the backend and database to support future expansion for a “Hitta en beatboxare nära dig” feature
+
+Future Expansion Feature (IMPORTANT):
+The architecture should already be prepared for a future feature called:
+“Hitta en beatboxare nära dig”
+
+This feature will later include:
+
+* Interactive map using Mapbox
+* Beatboxer profiles connected to locations
+* Search/filter by city or distance
+* Tags such as:
+
+  * Loopstation artist
+  * Performer
+  * Battler
+  * MC/Host
+  * Workshop teacher
+  * Swedish champion
+* Clickable map markers opening mini portfolios
+* Booking requests directly to individual beatboxers
+* “Uber-style” user experience focused on quickly finding nearby beatboxers
+
+The current version does NOT need this functionality implemented yet.
+However:
+
+* The database schema
+* User account system
+* API structure
+* Folder architecture
+  should all be prepared so this feature can be added later without major restructuring.
+
+Design style:
+
+* Minimalistic black and white theme
+* Clean modern UI inspired by underground music culture
+* Smooth animations
+* Video-focused aesthetic
+* Inspired by the structure and professionalism of Rewd.se
+
+The website represents Swedish Beatbox as an organization/community hub where visitors can book Swedish Beatbox for:
+
+* performances
+* workshops
+* live shows
+* hosting/MC events
+
+Main navigation:
+
+* Hem
+* Om Beatboxing
+* Boka
+* Shop/Apparel
+* Presskit
+
+Core pages and features:
+
+1. Home Page
+
+* Large cinematic hero section with beatbox performance video background
+* Clear CTA buttons:
+
+  * Boka Swedish Beatbox
+  * Shop
+  * Läs mer
+* Featured section introducing the Swedish Beatbox Community
+* Smooth scroll animations
+* Responsive mobile-first layout
+
+2. Om Beatboxing Page
+
+* Explain what beatboxing is
+* Information about the Swedish Beatbox Community
+* History and mission
+* Embedded YouTube videos
+* Professional clean layout
+
+3. Booking Page
+
+* Modern booking form
+* Users can select:
+
+  * Workshop
+  * Performance
+  * Event hosting
+  * Custom request
+* Fields:
+
+  * Namn
+  * Email
+  * Telefonnummer
+  * Typ av event
+  * Plats
+  * Datum
+  * Meddelande
+* Store booking requests in PostgreSQL database
+* Admin receives booking notifications
+
+4. Shop/Apparel
+
+* Product grid layout
+* Products managed through admin dashboard
+* Product fields:
+
+  * Name
+  * Description
+  * Price
+  * Images
+* Prepare structure for Stripe integration later
+
+5. Presskit Page
+
+* Downloadable logos
+* Press photos
+* Community description
+* Contact information
+* Social media links
+
+6. Contact Section
+
+* Email
+* Instagram
+* YouTube
+* TikTok
+* Embedded social links
+
+Admin Dashboard Requirements:
+
+* Secure admin login
+* CRUD functionality for:
+
+  * Products
+  * Homepage content
+  * YouTube/video links
+  * Presskit assets
+  * User accounts
+* Upload image functionality
+* Upload video links
+* Dashboard optimized for simplicity
+
+User/Account System:
+
+* Admins should be able to manually create user accounts through the admin dashboard
+* Structure the database so future beatboxer profiles can easily be connected to user accounts
+* Prepare the architecture for future map/profile functionality
+* Future beatboxer accounts should support:
+
+  * profile info
+  * location
+  * tags
+  * media links
+  * booking availability
+
+Technical Requirements:
+
+* Production-ready folder structure
+* Environment variable support
+* Optimized specifically for free-tier Render and Neon limitations
+* Minimize unnecessary server usage and database load
+* PostgreSQL schema setup
+* API routes using Next.js
+* Clean reusable components
+* SEO optimized
+* Fast loading speeds
+* Fully responsive on mobile and desktop
+
+PWA Requirements:
+
+* Installable as mobile app
+* Push notifications for bookings
+* Offline-ready basic functionality
+
+Use:
+
+* Framer Motion for animations
+* Mapbox support prepared for future versions
+* Cloudinary for image uploads
+* Clerk or Supabase Auth for admin authentication
+
+Focus heavily on:
+
+* clean UX
+* modern typography
+* strong visual identity
+* smooth mobile experience
+* scalable architecture
+* maintainable codebase
+
+Generate production-quality architecture and code structure.
