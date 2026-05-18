@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, useAuth, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
@@ -97,17 +97,24 @@ function SignInPage() {
 }
 
 function HomeRedirect() {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (isSignedIn) {
+    return <Redirect to="/admin" />;
+  }
+
   return (
-    <>
-      <Show when="signed-in">
-        <Redirect to="/" />
-      </Show>
-      <Show when="signed-out">
-        <PublicLayout>
-          <Hem />
-        </PublicLayout>
-      </Show>
-    </>
+    <PublicLayout>
+      <Hem />
+    </PublicLayout>
   );
 }
 
