@@ -1,5 +1,9 @@
 import { Router, type IRouter } from "express";
 import { getAuth, clerkClient } from "@clerk/express";
+import setupRouter from "./setup";
+
+// Mount the unauthenticated setup routes first
+export { setupRouter };
 
 const router: IRouter = Router();
 

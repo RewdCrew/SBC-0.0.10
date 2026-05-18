@@ -15,6 +15,7 @@ import Boka from "./pages/Boka";
 import Shop from "./pages/Shop";
 import Presskit from "./pages/Presskit";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminSetup from "./pages/AdminSetup";
 import Integritetspolicy from "./pages/Integritetspolicy";
 import Villkor from "./pages/Villkor";
 import NotFound from "./pages/not-found";
@@ -161,6 +162,7 @@ function AppRoutes() {
       <Route path="/villkor">
         <PublicLayout><Villkor /></PublicLayout>
       </Route>
+      <Route path="/admin/setup" component={AdminSetup} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route>

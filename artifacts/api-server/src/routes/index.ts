@@ -8,7 +8,7 @@ import contentRouter from "./content";
 import seoRouter from "./seo";
 import analyticsRouter from "./analytics";
 import beatboxersRouter from "./beatboxers";
-import adminRouter from "./admin";
+import adminRouter, { setupRouter } from "./admin";
 
 const router: IRouter = Router();
 
@@ -21,6 +21,7 @@ router.use(contentRouter);
 router.use(seoRouter);
 router.use(analyticsRouter);
 router.use(beatboxersRouter);
+router.use(setupRouter);
 router.use(adminRouter);
 
 export default router;
