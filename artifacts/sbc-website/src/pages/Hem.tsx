@@ -49,7 +49,7 @@ export default function Hem() {
             {[
               { icon: Music, title: "Workshops", desc: "Lär dig beatboxingens grunder med erfarna instruktörer." },
               { icon: Users, title: "Community", desc: "Gå med i Sveriges mest aktiva beatboxgemenskap." },
-              { icon: Zap, title: "Tävlingar", desc: "Delta i och vinn svenska och nordiska mästerskap." },
+              { icon: Zap, title: "Tävlingar", desc: "Delta i svenska och nordiska tävlingar." },
               { icon: Calendar, title: "Events", desc: "Uppträdanden, festivaler och jamssessions." },
             ].map((f) => (
               <div key={f.title} className="rounded-xl border border-border bg-card p-6">
