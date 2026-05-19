@@ -1,4 +1,12 @@
+import { useSEO } from "@/hooks/useSEO";
+
 export default function Villkor() {
+  useSEO({
+    title: "Användarvillkor | SBC – Swedish Beatbox Community",
+    description:
+      "Läs användarvillkoren för Swedish Beatbox Communitys webbplats och tjänster.",
+  });
+
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16">
       <h1 className="text-4xl font-extrabold mb-3">Användarvillkor</h1>

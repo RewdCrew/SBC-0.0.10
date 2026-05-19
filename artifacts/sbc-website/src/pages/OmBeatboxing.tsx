@@ -1,4 +1,11 @@
+import { useSEO } from "@/hooks/useSEO";
+
 export default function OmBeatboxing() {
+  useSEO({
+    title: "Om Beatboxing | SBC – Swedish Beatbox Community",
+    description:
+      "Lär dig om beatboxingkonstens historia, tekniker och de svenska artister som format scenen. SBC – Swedish Beatbox Community.",
+  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">

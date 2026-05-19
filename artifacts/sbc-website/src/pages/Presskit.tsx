@@ -2,6 +2,7 @@ import { useListPresskitAssets } from "@workspace/api-client-react";
 import { Download, Image, FileText, Music, X } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 import { useState } from "react";
+import { useSEO } from "@/hooks/useSEO";
 
 const assetTypeIcon = (type: string) => {
   switch (type.toLowerCase()) {
@@ -73,6 +74,12 @@ const PRESSKIT_PHOTOS = [
 ];
 
 export default function Presskit() {
+  useSEO({
+    title: "Presskit | SBC – Swedish Beatbox Community",
+    description:
+      "Ladda ner pressmaterial, pressfoton och logotyper från Swedish Beatbox Community. Kontakta oss för intervjuer och medieförfrågningar.",
+  });
+
   const { data: assets, isLoading } = useListPresskitAssets();
   const [lightbox, setLightbox] = useState<number | null>(null);
 

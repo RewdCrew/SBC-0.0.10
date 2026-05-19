@@ -1,7 +1,13 @@
 import { useListProducts } from "@workspace/api-client-react";
 import { ShoppingBag } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Shop() {
+  useSEO({
+    title: "Shop | SBC – Swedish Beatbox Community",
+    description:
+      "Köp merchandise och produkter från Swedish Beatbox Community. Stöd den svenska beatboxscenen.",
+  });
   const { data: products, isLoading } = useListProducts({ active: true });
 
   return (

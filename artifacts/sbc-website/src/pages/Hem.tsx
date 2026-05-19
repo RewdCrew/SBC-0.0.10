@@ -1,9 +1,47 @@
 import { Link } from "wouter";
+import { useEffect } from "react";
 import { useListVideos, useListProducts } from "@workspace/api-client-react";
 import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Hem() {
+  useSEO({
+    title: "Swedish Beatbox Community – SBC | Sveriges Beatboxorganisation",
+    description:
+      "SBC – Swedish Beatbox Community är Sveriges ledande organisation för beatboxing. Vi arrangerar tävlingar, workshops och uppträdanden. Boka oss för ditt event!",
+  });
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "org-jsonld";
+    script.text = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "Swedish Beatbox Community",
+      alternateName: ["SBC", "Svensk Beatbox Community"],
+      url: "https://sbcommunity.se",
+      logo: "https://sbcommunity.se/sbc-logo.png",
+      description:
+        "Swedish Beatbox Community (SBC) är Sveriges ledande organisation för beatboxing. Vi arrangerar tävlingar, workshops och uppträdanden runt om i landet.",
+      email: "Swebeatbox@gmail.com",
+      areaServed: "SE",
+      foundingDate: "2015",
+      sameAs: [
+        "https://www.instagram.com/swedishbeatboxcommunity",
+        "https://www.facebook.com/swedishbeatboxcommunity",
+        "https://www.youtube.com/@SwedishBeatboxCommunity",
+      ],
+    });
+    if (!document.getElementById("org-jsonld")) {
+      document.head.appendChild(script);
+    }
+    return () => {
+      document.getElementById("org-jsonld")?.remove();
+    };
+  }, []);
+
   const { data: videos } = useListVideos();
   const { data: products } = useListProducts({ active: true });
 

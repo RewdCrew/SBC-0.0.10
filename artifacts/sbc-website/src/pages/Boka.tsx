@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useCreateBooking } from "@workspace/api-client-react";
 import { CheckCircle, AlertCircle } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
 const eventTypes = [
   "Företagsevent",
@@ -13,6 +14,12 @@ const eventTypes = [
 ];
 
 export default function Boka() {
+  useSEO({
+    title: "Boka SBC | Swedish Beatbox Community – Boka Beatboxare",
+    description:
+      "Boka Swedish Beatbox Community för ditt event! Vi uppträder på företagsevent, bröllop, festivaler, skolor och mer. Skicka en förfrågan idag.",
+  });
+
   const [form, setForm] = useState({
     name: "",
     email: "",

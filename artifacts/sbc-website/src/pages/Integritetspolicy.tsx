@@ -1,4 +1,12 @@
+import { useSEO } from "@/hooks/useSEO";
+
 export default function Integritetspolicy() {
+  useSEO({
+    title: "Integritetspolicy | SBC – Swedish Beatbox Community",
+    description:
+      "Läs Swedish Beatbox Communitys integritetspolicy och hur vi hanterar dina personuppgifter.",
+  });
+
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16">
       <h1 className="text-4xl font-extrabold mb-3">Integritetspolicy</h1>
