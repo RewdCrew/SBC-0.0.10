@@ -41,6 +41,44 @@ export default function Hem() {
         </div>
       </section>
 
+      {/* Featured videos — hardcoded */}
+      <section className="py-20 bg-background">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-10">
+            <h2 className="text-3xl font-bold">Se oss i action</h2>
+            <a
+              href="https://www.youtube.com/@SwedishBeatboxCommunity"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              Fler videos <ChevronRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[
+              { id: "7Z2_B1qr2-Q", start: null },
+              { id: "xxA5XjcGpaM", start: null },
+              { id: "UpmVnF-Atko", start: null },
+              { id: "toYDDClnM_Y", start: 228 },
+              { id: "stbuBNq5-Vo", start: 6 },
+            ].map(({ id, start }) => (
+              <div key={id} className="overflow-hidden rounded-xl border border-border bg-card">
+                <div className="aspect-video">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${id}${start ? `?start=${start}` : ""}`}
+                    title={id}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Features */}
       <section className="py-24 bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
