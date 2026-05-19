@@ -13,8 +13,19 @@ export default function Hem() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden min-h-[80vh] flex items-center sbc-gradient">
-        <div className="absolute inset-0 sbc-hero-gradient pointer-events-none" />
+      <section className="relative overflow-hidden min-h-[80vh] flex items-center">
+        {/* Background video */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/hero-bg.mp4" type="video/mp4" />
+        </video>
+        {/* Dark overlay so text stays readable */}
+        <div className="absolute inset-0 bg-black/60 pointer-events-none" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 text-center">
           <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-20 w-auto mx-auto mb-8" />
           <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight sbc-text-gradient mb-6">
