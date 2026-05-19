@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useListVideos, useListProducts } from "@workspace/api-client-react";
-import { ChevronRight, Music, Users, Zap, Calendar } from "lucide-react";
+import { ChevronRight, Music, Users, Zap, Calendar, Youtube } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 
 export default function Hem() {
@@ -133,6 +133,35 @@ export default function Hem() {
           </div>
         </section>
       )}
+
+      {/* YouTube channel */}
+      <section className="py-20 bg-card border-y border-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="flex items-center gap-5">
+              <div className="flex-shrink-0 h-16 w-16 rounded-full bg-red-600 flex items-center justify-center">
+                <Youtube className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Följ oss på YouTube</p>
+                <h2 className="text-2xl font-extrabold">Swedish Beatbox Community</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Battles, workshops, tävlingar och mycket mer — direkt i din feed.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://www.youtube.com/@SwedishBeatboxCommunity"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-shrink-0 inline-flex items-center gap-2 rounded-md bg-red-600 hover:bg-red-700 transition-colors px-6 py-3 text-base font-semibold text-white"
+            >
+              <Youtube className="h-5 w-5" />
+              Prenumerera
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="py-24 sbc-gradient">

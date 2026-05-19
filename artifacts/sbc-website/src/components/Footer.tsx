@@ -63,7 +63,7 @@ export default function Footer() {
               Instagram
             </a>
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@SwedishBeatboxCommunity"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
