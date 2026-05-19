@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border bg-card mt-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           <div className="md:col-span-2">
             <img src={sbcLogo} alt="SBC Logo" className="h-10 w-auto mb-4" />
             <p className="text-sm text-muted-foreground max-w-xs">
@@ -30,6 +30,16 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-foreground mb-3">Kontakt</h3>
+            <a
+              href="mailto:Swebeatbox@gmail.com"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Swebeatbox@gmail.com
+            </a>
           </div>
 
           <div>

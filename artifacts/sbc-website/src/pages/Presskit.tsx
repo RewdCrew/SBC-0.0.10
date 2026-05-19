@@ -114,11 +114,16 @@ export default function Presskit() {
         <p className="text-muted-foreground mb-4">
           För presskontakt, intervjuförfrågningar eller ytterligare material:
         </p>
+        <p className="text-sm font-semibold text-foreground mb-4">
+          <a href="mailto:Swebeatbox@gmail.com" className="text-primary hover:underline">
+            Swebeatbox@gmail.com
+          </a>
+        </p>
         <a
-          href="mailto:press@sbcommunity.se"
+          href="mailto:Swebeatbox@gmail.com"
           className="inline-flex h-10 items-center rounded-md bg-primary px-6 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
         >
-          Kontakta pressansvarig
+          Skicka mejl
         </a>
       </div>
     </div>
