@@ -317,6 +317,34 @@ export interface BeatboxerUpdate {
   active?: boolean;
 }
 
+export interface Review {
+  id: number;
+  name: string;
+  eventType: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  content: string;
+  approved: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewInput {
+  /** @minLength 1 */
+  name: string;
+  eventType?: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @minLength 10 */
+  content: string;
+}
+
 export type SubscribePush201 = {
   ok?: boolean;
 };

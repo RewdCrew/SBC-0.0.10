@@ -10,6 +10,7 @@ import analyticsRouter from "./analytics";
 import beatboxersRouter from "./beatboxers";
 import adminRouter, { setupRouter } from "./admin";
 import pushRouter from "./push";
+import reviewsRouter from "./reviews";
 
 const router: IRouter = Router();
 
@@ -25,5 +26,6 @@ router.use(beatboxersRouter);
 router.use(setupRouter);
 router.use(adminRouter);
 router.use(pushRouter);
+router.use(reviewsRouter);
 
 export default router;

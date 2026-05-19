@@ -7,3 +7,4 @@ export * from "./seo";
 export * from "./analytics";
 export * from "./beatboxers";
 export * from "./push_subscriptions";
+export * from "./reviews";

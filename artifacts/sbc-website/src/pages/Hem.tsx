@@ -1,9 +1,213 @@
 import { Link } from "wouter";
-import { useEffect } from "react";
-import { useListVideos, useListProducts } from "@workspace/api-client-react";
-import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useListVideos, useListProducts, useListReviews, useCreateReview } from "@workspace/api-client-react";
+import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook, Star } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 import { useSEO } from "@/hooks/useSEO";
+
+function StarRating({ value, onChange }: { value: number; onChange?: (v: number) => void }) {
+  return (
+    <div className="flex gap-1">
+      {Array.from({ length: 5 }, (_, i) => (
+        <button
+          key={i}
+          type={onChange ? "button" : "button"}
+          onClick={() => onChange?.(i + 1)}
+          className={`${onChange ? "cursor-pointer" : "cursor-default"}`}
+          aria-label={`${i + 1} stjärnor`}
+        >
+          <Star
+            className={`h-5 w-5 ${i < value ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ReviewsSection() {
+  const { data: reviews } = useListReviews();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [eventType, setEventType] = useState("");
+  const [rating, setRating] = useState(5);
+  const [content, setContent] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const create = useCreateReview({
+    mutation: {
+      onSuccess: () => {
+        setSubmitted(true);
+        setName("");
+        setEventType("");
+        setRating(5);
+        setContent("");
+        setOpen(false);
+      },
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !content.trim()) return;
+    create.mutate({ data: { name, eventType: eventType || undefined, rating, content } });
+  };
+
+  if (!reviews || reviews.length === 0) {
+    return (
+      <section className="py-20 bg-background">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl font-extrabold mb-3 sbc-text-gradient">Vad våra kunder säger</h2>
+          <p className="text-muted-foreground mb-6">Inga recensioner ännu. Var den första!</p>
+          {!submitted ? (
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-primary px-5 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
+            >
+              <Star className="h-4 w-4" /> Lämna en recension
+            </button>
+          ) : (
+            <p className="text-primary font-semibold">Tack! Din recension granskas innan publicering.</p>
+          )}
+          {open && !submitted && (
+            <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-border bg-card p-6 text-left flex flex-col gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Ditt namn *</label>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Anna Andersson"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Typ av event (valfritt)</label>
+                <input
+                  value={eventType}
+                  onChange={(e) => setEventType(e.target.value)}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="T.ex. Bröllop, Företagsevent, Festival"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Betyg *</label>
+                <StarRating value={rating} onChange={setRating} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Din recension *</label>
+                <textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  rows={4}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary resize-none"
+                  placeholder="Berätta om din upplevelse..."
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={create.isPending}
+                className="h-10 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {create.isPending ? "Skickar…" : "Skicka recension"}
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-20 bg-background">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-extrabold mb-3 sbc-text-gradient">Vad våra kunder säger</h2>
+          <p className="text-muted-foreground">Riktiga upplevelser från riktiga event.</p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+          {reviews.map((r) => (
+            <div key={r.id} className="rounded-xl border border-border bg-card p-5 flex flex-col gap-3">
+              <StarRating value={r.rating} />
+              <p className="text-sm text-muted-foreground flex-1 leading-relaxed">"{r.content}"</p>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm">{r.name}</span>
+                {r.eventType && (
+                  <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                    {r.eventType}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center">
+          {submitted ? (
+            <p className="text-primary font-semibold">Tack! Din recension granskas innan publicering.</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-primary px-5 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
+            >
+              <Star className="h-4 w-4" /> Lämna en recension
+            </button>
+          )}
+
+          {open && !submitted && (
+            <form onSubmit={handleSubmit} className="mt-6 rounded-xl border border-border bg-card p-6 text-left flex flex-col gap-4 max-w-xl mx-auto">
+              <div>
+                <label className="block text-sm font-medium mb-1">Ditt namn *</label>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Anna Andersson"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Typ av event (valfritt)</label>
+                <input
+                  value={eventType}
+                  onChange={(e) => setEventType(e.target.value)}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="T.ex. Bröllop, Företagsevent, Festival"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Betyg *</label>
+                <StarRating value={rating} onChange={setRating} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Din recension *</label>
+                <textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  rows={4}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary resize-none"
+                  placeholder="Berätta om din upplevelse..."
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={create.isPending}
+                className="h-10 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {create.isPending ? "Skickar…" : "Skicka recension"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Hem() {
   useSEO({
@@ -283,6 +487,9 @@ export default function Hem() {
           </div>
         </div>
       </section>
+
+      {/* Reviews */}
+      <ReviewsSection />
 
       {/* CTA */}
       <section className="py-24 sbc-gradient">

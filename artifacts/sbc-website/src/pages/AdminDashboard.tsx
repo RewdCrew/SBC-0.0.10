@@ -14,6 +14,9 @@ import {
   useGetAnalyticsStats,
   useSubscribePush,
   useUnsubscribePush,
+  useListPendingReviews,
+  useApproveReview,
+  useDeleteReview,
 } from "@workspace/api-client-react";
 import {
   LayoutDashboard,
@@ -34,9 +37,11 @@ import {
   Clock,
   Bell,
   BellOff,
+  Star,
+  MessageSquare,
 } from "lucide-react";
 
-type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik" | "anvandare";
+type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik" | "anvandare" | "recensioner";
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
@@ -526,6 +531,77 @@ function AnvandareTab() {
   );
 }
 
+function RecensionerTab() {
+  const { data: pending, refetch } = useListPendingReviews();
+  const approve = useApproveReview({ mutation: { onSuccess: () => refetch() } });
+  const remove = useDeleteReview({ mutation: { onSuccess: () => refetch() } });
+
+  const stars = (n: number) =>
+    Array.from({ length: 5 }, (_, i) => (
+      <Star key={i} className={`h-3.5 w-3.5 ${i < n ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
+    ));
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold">Recensioner att godkänna</h2>
+        <button type="button" onClick={() => refetch()} className="p-2 text-muted-foreground hover:text-foreground">
+          <RefreshCw className="h-4 w-4" />
+        </button>
+      </div>
+
+      {!pending || pending.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-12 text-center">
+          <MessageSquare className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+          <p className="text-muted-foreground">Inga väntande recensioner.</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {pending.map((r) => (
+            <div key={r.id} className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="font-semibold">{r.name}</span>
+                    {r.eventType && (
+                      <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                        {r.eventType}
+                      </span>
+                    )}
+                    <div className="flex gap-0.5">{stars(r.rating)}</div>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-1 line-clamp-4">{r.content}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(r.createdAt).toLocaleDateString("sv-SE")}
+                  </p>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => approve.mutate({ id: r.id })}
+                    disabled={approve.isPending}
+                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-green-600 hover:bg-green-700 px-3 text-sm font-medium text-white disabled:opacity-50"
+                  >
+                    <Check className="h-4 w-4" /> Godkänn
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove.mutate({ id: r.id })}
+                    disabled={remove.isPending}
+                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-destructive hover:opacity-90 px-3 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" /> Radera
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
@@ -712,6 +788,7 @@ export default function AdminDashboard() {
     { id: "videor", label: "Videor", icon: Video },
     { id: "statistik", label: "Statistik", icon: BarChart2 },
     { id: "anvandare", label: "Användare", icon: Users },
+    { id: "recensioner", label: "Recensioner", icon: MessageSquare },
   ];
 
   return (
@@ -753,6 +830,7 @@ export default function AdminDashboard() {
         {tab === "videor" && <VideosTab />}
         {tab === "statistik" && <StatistikTab />}
         {tab === "anvandare" && <AnvandareTab />}
+        {tab === "recensioner" && <RecensionerTab />}
       </div>
     </div>
   );

@@ -684,6 +684,90 @@ paths:
         "204":
           description: Deleted
 
+  # ── Reviews ───────────────────────────────────────────────────────────────
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List approved reviews (public)
+      responses:
+        "200":
+          description: List of approved reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted (pending approval)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/pending:
+    get:
+      operationId: listPendingReviews
+      tags: [reviews]
+      summary: List pending reviews (admin)
+      responses:
+        "200":
+          description: List of pending reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  "/reviews/{id}/approve":
+    patch:
+      operationId: approveReview
+      tags: [reviews]
+      summary: Approve a review (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "404":
+          description: Not found
+
+  "/reviews/{id}":
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     PushSubscribeBody:
@@ -1202,3 +1286,43 @@ components:
           type: boolean
         active:
           type: boolean
+
+    Review:
+      type: object
+      required: [id, name, eventType, rating, content, approved, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        eventType:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+        approved:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [name, rating, content]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        eventType:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+          minLength: 10
