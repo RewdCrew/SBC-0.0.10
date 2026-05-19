@@ -43,7 +43,7 @@ export default function AdminSetup() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-8">
-          <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-14 w-auto" />
+          <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-14 w-auto" loading="lazy" />
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-8">

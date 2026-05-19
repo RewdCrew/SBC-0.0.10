@@ -54,7 +54,7 @@ export default function Presskit() {
           </ul>
         </div>
         <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-8">
-          <img src={sbcLogo} alt="SBC Logotyp" className="max-h-40 w-auto mb-4" />
+          <img src={sbcLogo} alt="SBC Logotyp" className="max-h-40 w-auto mb-4" loading="lazy" />
           <p className="text-sm text-muted-foreground text-center">
             Officiell logotyp. Kontakta oss för original-filer.
           </p>

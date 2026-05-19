@@ -27,7 +27,7 @@ export default function Hem() {
         {/* Dark overlay so text stays readable */}
         <div className="absolute inset-0 bg-black/60 pointer-events-none" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 text-center">
-          <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-20 w-auto mx-auto mb-8" />
+          <img src={sbcLogo} alt="Swedish Beatbox Community" className="h-20 w-auto mx-auto mb-8" loading="eager" />
           <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight sbc-text-gradient mb-6">
             Swedish Beatbox Community
           </h1>
@@ -164,7 +164,7 @@ export default function Hem() {
                 <div key={p.id} className="rounded-xl border border-border bg-card overflow-hidden">
                   {p.imageUrl && (
                     <div className="aspect-square bg-muted">
-                      <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover" />
+                      <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                     </div>
                   )}
                   {!p.imageUrl && (

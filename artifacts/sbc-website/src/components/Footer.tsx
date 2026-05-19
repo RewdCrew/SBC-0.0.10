@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           <div className="md:col-span-2">
-            <img src={sbcLogo} alt="SBC Logo" className="h-10 w-auto mb-4" />
+            <img src={sbcLogo} alt="SBC Logo" className="h-10 w-auto mb-4" loading="lazy" />
             <p className="text-sm text-muted-foreground max-w-xs">
               Swedish Beatbox Community samlar alla som älskar beatboxing i Sverige. Vi arrangerar events, tävlingar och workshops.
             </p>

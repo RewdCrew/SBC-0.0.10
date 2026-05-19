@@ -66,11 +66,13 @@ export default function OmBeatboxing() {
               src="/gneben-portrait.jpg"
               alt="Johannes Gneben Aira"
               className="w-full h-full object-cover object-top aspect-[3/4]"
+              loading="lazy"
             />
             <img
               src="/gneben-stage.jpg"
               alt="Johannes Gneben Aira på scen"
               className="w-full h-full object-cover object-center aspect-[3/4]"
+              loading="lazy"
             />
           </div>
           <div className="flex flex-col justify-center p-8 lg:p-12">
