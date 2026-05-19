@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useListVideos, useListProducts } from "@workspace/api-client-react";
-import { ChevronRight, Music, Users, Zap, Calendar, Youtube } from "lucide-react";
+import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 
 export default function Hem() {
@@ -172,31 +172,64 @@ export default function Hem() {
         </section>
       )}
 
-      {/* YouTube channel */}
+      {/* Social media */}
       <section className="py-20 bg-card border-y border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-5">
-              <div className="flex-shrink-0 h-16 w-16 rounded-full bg-red-600 flex items-center justify-center">
-                <Youtube className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Följ oss på YouTube</p>
-                <h2 className="text-2xl font-extrabold">Swedish Beatbox Community</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Battles, workshops, tävlingar och mycket mer — direkt i din feed.
-                </p>
-              </div>
-            </div>
-            <a
-              href="https://www.youtube.com/@SwedishBeatboxCommunity"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-shrink-0 inline-flex items-center gap-2 rounded-md bg-red-600 hover:bg-red-700 transition-colors px-6 py-3 text-base font-semibold text-white"
-            >
-              <Youtube className="h-5 w-5" />
-              Prenumerera
-            </a>
+          <h2 className="text-2xl font-extrabold text-center mb-10">Följ oss</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                label: "YouTube",
+                handle: "@SwedishBeatboxCommunity",
+                href: "https://www.youtube.com/@SwedishBeatboxCommunity",
+                icon: Youtube,
+                bg: "bg-red-600 hover:bg-red-700",
+              },
+              {
+                label: "Instagram",
+                handle: "@swedishbeatboxcommunity",
+                href: "https://www.instagram.com/swedishbeatboxcommunity/",
+                icon: Instagram,
+                bg: "bg-pink-600 hover:bg-pink-700",
+              },
+              {
+                label: "TikTok",
+                handle: "@svenskbeatbox",
+                href: "https://www.tiktok.com/@svenskbeatbox",
+                icon: null,
+                bg: "bg-neutral-800 hover:bg-neutral-700",
+                tiktok: true,
+              },
+              {
+                label: "Facebook",
+                handle: "Swedish Beatbox Community",
+                href: "https://www.facebook.com/share/1HUHXxyhun/",
+                icon: Facebook,
+                bg: "bg-blue-600 hover:bg-blue-700",
+              },
+            ].map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center gap-4 rounded-xl p-5 text-white transition-colors ${s.bg}`}
+              >
+                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-white/20 flex items-center justify-center">
+                  {s.tiktok ? (
+                    <svg className="h-5 w-5 fill-white" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
+                    </svg>
+                  ) : s.icon ? (
+                    <s.icon className="h-5 w-5" />
+                  ) : null}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm">{s.label}</p>
+                  <p className="text-xs text-white/75 truncate">{s.handle}</p>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>

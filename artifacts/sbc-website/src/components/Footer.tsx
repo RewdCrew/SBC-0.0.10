@@ -54,30 +54,22 @@ export default function Footer() {
             © {new Date().getFullYear()} Swedish Beatbox Community. Alla rättigheter förbehållna.
           </p>
           <div className="flex items-center gap-4">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Instagram
-            </a>
-            <a
-              href="https://www.youtube.com/@SwedishBeatboxCommunity"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              YouTube
-            </a>
-            <a
-              href="https://tiktok.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              TikTok
-            </a>
+            {[
+              { label: "YouTube", href: "https://www.youtube.com/@SwedishBeatboxCommunity" },
+              { label: "Instagram", href: "https://www.instagram.com/swedishbeatboxcommunity/" },
+              { label: "TikTok", href: "https://www.tiktok.com/@svenskbeatbox" },
+              { label: "Facebook", href: "https://www.facebook.com/share/1HUHXxyhun/" },
+            ].map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {s.label}
+              </a>
+            ))}
           </div>
         </div>
       </div>
