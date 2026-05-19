@@ -21,8 +21,8 @@ export default function Hem() {
       "@type": "Organization",
       name: "Swedish Beatbox Community",
       alternateName: ["SBC", "Svensk Beatbox Community"],
-      url: "https://sbcommunity.se",
-      logo: "https://sbcommunity.se/sbc-logo.png",
+      url: "https://swedishbeatbox.se",
+      logo: "https://swedishbeatbox.se/sbc-logo.png",
       description:
         "Swedish Beatbox Community (SBC) är Sveriges ledande organisation för beatboxing. Vi arrangerar tävlingar, workshops och uppträdanden runt om i landet.",
       email: "Swebeatbox@gmail.com",

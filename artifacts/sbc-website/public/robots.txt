@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /sign-in
 
-Sitemap: https://sbcommunity.se/sitemap.xml
+Sitemap: https://swedishbeatbox.se/sitemap.xml
