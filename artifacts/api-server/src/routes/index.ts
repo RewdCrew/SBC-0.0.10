@@ -9,6 +9,7 @@ import seoRouter from "./seo";
 import analyticsRouter from "./analytics";
 import beatboxersRouter from "./beatboxers";
 import adminRouter, { setupRouter } from "./admin";
+import pushRouter from "./push";
 
 const router: IRouter = Router();
 
@@ -23,5 +24,6 @@ router.use(analyticsRouter);
 router.use(beatboxersRouter);
 router.use(setupRouter);
 router.use(adminRouter);
+router.use(pushRouter);
 
 export default router;

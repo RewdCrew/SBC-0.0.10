@@ -17,6 +17,26 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Save a push subscription (admin auth required)
+ */
+export const SubscribePushBody = zod.object({
+  "endpoint": zod.string(),
+  "keys": zod.object({
+  "p256dh": zod.string(),
+  "auth": zod.string()
+})
+})
+
+
+/**
+ * @summary Remove a push subscription
+ */
+export const UnsubscribePushBody = zod.object({
+  "endpoint": zod.string()
+})
+
+
+/**
  * @summary List all bookings (admin)
  */
 export const ListBookingsQueryParams = zod.object({

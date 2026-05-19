@@ -5,6 +5,20 @@
  * Swedish Beatbox Community API
  * OpenAPI spec version: 0.1.0
  */
+export type PushSubscribeBodyKeys = {
+  p256dh: string;
+  auth: string;
+};
+
+export interface PushSubscribeBody {
+  endpoint: string;
+  keys: PushSubscribeBodyKeys;
+}
+
+export interface PushUnsubscribeBody {
+  endpoint: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -302,6 +316,10 @@ export interface BeatboxerUpdate {
   bookingAvailable?: boolean;
   active?: boolean;
 }
+
+export type SubscribePush201 = {
+  ok?: boolean;
+};
 
 export type ListBookingsParams = {
 status?: string;

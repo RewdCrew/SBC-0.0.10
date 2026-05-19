@@ -12,6 +12,8 @@ import {
   useCreateVideo,
   useDeleteVideo,
   useGetAnalyticsStats,
+  useSubscribePush,
+  useUnsubscribePush,
 } from "@workspace/api-client-react";
 import {
   LayoutDashboard,
@@ -30,6 +32,8 @@ import {
   Users,
   Mail,
   Clock,
+  Bell,
+  BellOff,
 } from "lucide-react";
 
 type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik" | "anvandare";
@@ -522,6 +526,137 @@ function AnvandareTab() {
   );
 }
 
+const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0))) as Uint8Array<ArrayBuffer>;
+}
+
+function PushNotificationCard() {
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
+    typeof Notification !== "undefined" ? Notification.permission : "unsupported"
+  );
+  const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const subscribeMutation = useSubscribePush();
+  const unsubscribeMutation = useUnsubscribePush();
+
+  const isSupported =
+    permission !== "unsupported" &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window;
+
+  useEffect(() => {
+    if (!isSupported) return;
+    navigator.serviceWorker.ready.then((reg) => {
+      reg.pushManager.getSubscription().then((sub) => {
+        setSubscribed(!!sub);
+      });
+    });
+  }, [isSupported]);
+
+  const handleEnable = async () => {
+    if (!isSupported || !VAPID_PUBLIC_KEY) return;
+    setLoading(true);
+    try {
+      const perm = await Notification.requestPermission();
+      setPermission(perm);
+      if (perm !== "granted") return;
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+      const json = sub.toJSON();
+      await subscribeMutation.mutateAsync({
+        data: {
+          endpoint: sub.endpoint,
+          keys: { p256dh: json.keys!.p256dh, auth: json.keys!.auth },
+        },
+      });
+      setSubscribed(true);
+    } catch {
+      /* ignore */
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDisable = async () => {
+    if (!isSupported) return;
+    setLoading(true);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await unsubscribeMutation.mutateAsync({ data: { endpoint: sub.endpoint } });
+        await sub.unsubscribe();
+      }
+      setSubscribed(false);
+    } catch {
+      /* ignore */
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isSupported) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center gap-3 mb-2">
+          <BellOff className="h-5 w-5 text-muted-foreground" />
+          <h3 className="font-semibold text-sm">Push-notiser</h3>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Din webbläsare stöder inte push-notiser. Installera sidan som en PWA på din telefon för att aktivera.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-3 mb-2">
+        <Bell className="h-5 w-5 text-primary" />
+        <h3 className="font-semibold text-sm">Push-notiser vid nya bokningar</h3>
+      </div>
+      <p className="text-xs text-muted-foreground mb-4">
+        {subscribed
+          ? "Du får notiser direkt på den här enheten när en ny bokningsförfrågan skickas in."
+          : "Aktivera för att få en notis på den här enheten när någon skickar in en bokningsförfrågan."}
+      </p>
+      {permission === "denied" ? (
+        <p className="text-xs text-red-400">
+          Du har blockerat notiser för den här sidan. Ändra det i webbläsarens inställningar.
+        </p>
+      ) : subscribed ? (
+        <button
+          type="button"
+          onClick={handleDisable}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold hover:bg-secondary transition-colors disabled:opacity-50"
+        >
+          <BellOff className="h-3.5 w-3.5" />
+          {loading ? "Avaktiverar..." : "Stäng av notiser"}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleEnable}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+        >
+          <Bell className="h-3.5 w-3.5" />
+          {loading ? "Aktiverar..." : "Aktivera notiser"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function OversiktTab() {
   const { data: bookings } = useListBookings({});
   const { data: products } = useListProducts({});
@@ -539,13 +674,15 @@ function OversiktTab() {
 
       {/* Pending bookings */}
       {bookings?.filter((b) => b.status === "pending").length ? (
-        <div className="rounded-xl border border-yellow-900/30 bg-yellow-900/10 p-4">
+        <div className="rounded-xl border border-yellow-900/30 bg-yellow-900/10 p-4 mb-6">
           <p className="text-sm font-semibold text-yellow-400 mb-2">
             {bookings.filter((b) => b.status === "pending").length} bokningsförfrågningar väntar på svar
           </p>
           <p className="text-xs text-muted-foreground">Gå till Bokningar-fliken för att hantera dem.</p>
         </div>
       ) : null}
+
+      <PushNotificationCard />
     </div>
   );
 }

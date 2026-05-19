@@ -25,6 +25,8 @@ tags:
     description: Basic analytics
   - name: beatboxers
     description: Beatboxer profiles (future map feature)
+  - name: push
+    description: Push notification subscriptions
 
 paths:
   /healthz:
@@ -39,6 +41,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Push notifications ────────────────────────────────────────────────────
+  "/push/subscribe":
+    post:
+      operationId: subscribePush
+      tags: [push]
+      summary: Save a push subscription (admin auth required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushSubscribeBody"
+      responses:
+        "201":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+    delete:
+      operationId: unsubscribePush
+      tags: [push]
+      summary: Remove a push subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushUnsubscribeBody"
+      responses:
+        "204":
+          description: Unsubscribed
 
   # ── Bookings ──────────────────────────────────────────────────────────────
   /bookings:
@@ -648,6 +686,28 @@ paths:
 
 components:
   schemas:
+    PushSubscribeBody:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint:
+          type: string
+        keys:
+          type: object
+          required: [p256dh, auth]
+          properties:
+            p256dh:
+              type: string
+            auth:
+              type: string
+
+    PushUnsubscribeBody:
+      type: object
+      required: [endpoint]
+      properties:
+        endpoint:
+          type: string
+
     HealthStatus:
       type: object
       required: [status]

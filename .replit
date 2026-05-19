@@ -30,3 +30,10 @@ externalPort = 80
 [[ports]]
 localPort = 18204
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+VAPID_PUBLIC_KEY = "BIWVNs4ZRVElHneRRAjp9SpvG-CfYc7tsDnjM1KebtW62bLrBLC9_6FH8TzBdCr4WiZJGvDti96HpbsuJo0RxzA"
+VAPID_PRIVATE_KEY = "9-X0kG4X8VoeK_tB5l8iM32Kui4BhbWJ1LOymHQHM0w"
+VITE_VAPID_PUBLIC_KEY = "BIWVNs4ZRVElHneRRAjp9SpvG-CfYc7tsDnjM1KebtW62bLrBLC9_6FH8TzBdCr4WiZJGvDti96HpbsuJo0RxzA"
