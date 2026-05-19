@@ -1,7 +1,4 @@
-import { useListVideos } from "@workspace/api-client-react";
-
 export default function OmBeatboxing() {
-  const { data: videos, isLoading } = useListVideos();
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
@@ -92,43 +89,6 @@ export default function OmBeatboxing() {
         </div>
       </div>
 
-      {/* Videos section */}
-      <div>
-        <h2 className="text-3xl font-bold mb-8">Videor</h2>
-        {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="aspect-video rounded-xl bg-card animate-pulse" />
-            ))}
-          </div>
-        )}
-        {!isLoading && videos && videos.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {videos.map((v) => (
-              <div key={v.id} className="overflow-hidden rounded-xl border border-border bg-card">
-                <div className="aspect-video">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${v.youtubeId}`}
-                    title={v.title}
-                    className="h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="font-semibold text-sm">{v.title}</h3>
-                  {v.description && (
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{v.description}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {!isLoading && (!videos || videos.length === 0) && (
-          <p className="text-muted-foreground text-center py-12">Inga videor att visa just nu.</p>
-        )}
-      </div>
     </div>
   );
 }
