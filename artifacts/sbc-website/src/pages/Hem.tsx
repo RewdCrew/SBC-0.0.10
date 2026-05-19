@@ -55,7 +55,7 @@ export default function Hem() {
               Fler videos <ChevronRight className="h-4 w-4" />
             </a>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-5 gap-3">
             {[
               { id: "7Z2_B1qr2-Q", start: null },
               { id: "xxA5XjcGpaM", start: null },
@@ -63,7 +63,7 @@ export default function Hem() {
               { id: "toYDDClnM_Y", start: 228 },
               { id: "stbuBNq5-Vo", start: 6 },
             ].map(({ id, start }) => (
-              <div key={id} className="overflow-hidden rounded-xl border border-border bg-card">
+              <div key={id} className="overflow-hidden rounded-lg border border-border bg-card">
                 <div className="aspect-video">
                   <iframe
                     src={`https://www.youtube.com/embed/${id}${start ? `?start=${start}` : ""}`}
