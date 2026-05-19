@@ -61,6 +61,37 @@ export default function OmBeatboxing() {
         </div>
       </div>
 
+      {/* Founder section */}
+      <div className="mb-20 rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-2">
+          <div className="grid grid-cols-2">
+            <img
+              src="/gneben-portrait.jpg"
+              alt="Johannes Gneben Aira"
+              className="w-full h-full object-cover object-top aspect-[3/4]"
+            />
+            <img
+              src="/gneben-stage.jpg"
+              alt="Johannes Gneben Aira på scen"
+              className="w-full h-full object-cover object-center aspect-[3/4]"
+            />
+          </div>
+          <div className="flex flex-col justify-center p-8 lg:p-12">
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">Grundare</span>
+            <h2 className="text-3xl font-extrabold mb-4">Johannes Gneben Aira</h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              Swedish Beatbox Community grundades av Johannes Gneben Aira — beatboxare, artist och eldsjäl 
+              med en passion för att lyfta beatboxkulturen i Sverige. Med rötterna djupt i hip hop-scenen 
+              startade han communityn för att skapa ett hem för alla som brinner för vokalmusik och kreativt skapande.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              Under hans ledning har SBC vuxit till en aktiv gemenskap som arrangerar battles, workshops 
+              och events över hela landet — och sätter Sverige på kartan inom internationell beatboxing.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Videos section */}
       <div>
         <h2 className="text-3xl font-bold mb-8">Videor</h2>
