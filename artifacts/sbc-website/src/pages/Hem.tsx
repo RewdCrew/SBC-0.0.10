@@ -123,7 +123,16 @@ function ReviewsSection() {
         if (offset >= half) offset = 0;
         el.scrollLeft = Math.round(offset);
       } else {
-        offset = el.scrollLeft;
+        const half = el.scrollWidth / 2;
+        let current = el.scrollLeft;
+        if (current >= half) {
+          current -= half;
+          el.scrollLeft = current;
+        } else if (current < 0) {
+          current = half + current;
+          el.scrollLeft = current;
+        }
+        offset = current;
       }
       animRef.current = requestAnimationFrame(tick);
     };
