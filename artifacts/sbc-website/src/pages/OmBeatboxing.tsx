@@ -10,26 +10,28 @@ function FounderBio() {
       <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">Grundare</span>
       <h2 className="text-3xl font-extrabold mb-4">Johannes Gneben Aira</h2>
       <p className="text-muted-foreground leading-relaxed mb-4">
-        Jag började beatboxa 2008. Och i sju år trodde jag att jag var den enda beatboxaren i hela Sverige.
-        År 2015 bestämde jag mig för att åka till Beatbox-VM med min lillebror — och där och då insåg jag
-        att alla länder i världen hade beatboxare, förutom Sverige. Det var då drömmen skapades.
+        Jag började beatboxa 2008 och under sju års tid trodde jag att jag var den enda beatboxaren i Sverige.
+        År 2015 reste jag tillsammans med min lillebror till Beatbox-VM, och där insåg jag något som förändrade allt:
+        alla länder hade representanter och communities – utom Sverige.
       </p>
 
       {expanded && (
         <>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            Vi måste sätta Sverige på kartan. Från och med nu måste jag skapa en community, jag måste bygga
-            någonting i Sverige. Och det var då drömmen skapades, jag skulle bygga det jag saknat i så många år.
+            Då väcktes något inom mig. Vi behövde sätta Sverige på kartan. Jag insåg att om det skulle finnas
+            en svensk beatboxscen och community, så behövde någon bygga den. Det blev starten på en dröm:
+            att skapa det jag själv hade saknat i så många år.
           </p>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            Sagt och gjort så hamnade jag lite av en slump in i en Messengergrupp med ett gäng svenska
-            beatboxare och började jobba på Fryshuset i Göteborg. Och efter det var bollen i rullning.
-            2017 hade vi vårt första svenska mästerskap. Och sakta men säkert hade vi byggt upp en community
-            från noll till över hundra personer i hela landet.
+            Kort därefter hamnade jag, nästan av en slump, i en Messengergrupp med svenska beatboxare samtidigt
+            som jag började arbeta på Fryshuset i Göteborg. Därifrån började resan på riktigt. 2017 arrangerade
+            vi vårt första svenska mästerskap i beatbox, och steg för steg växte communityn från noll till över
+            hundra aktiva medlemmar runt om i landet.
           </p>
           <p className="text-muted-foreground leading-relaxed mb-4">
-            Idag är communityn större än någonsin och nivån i Sverige är internationell. Jag är stolt över
-            att vara en del av den här communityn och nyfiken och exalterad över vad framtiden har att ge.
+            Idag är den svenska beatboxcommunityn större än någonsin, och nivån håller internationell klass.
+            Jag är stolt över att ha varit med och byggt upp SBC, och det känns inspirerande att få fortsätta
+            följa och bidra till beatboxens utveckling i Sverige.
           </p>
         </>
       )}
