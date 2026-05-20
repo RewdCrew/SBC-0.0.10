@@ -79,7 +79,7 @@ export default function OmBeatboxing() {
 
           <h2>Beatboxing i Sverige</h2>
           <p>
-            Sverige har en stark och växande beatboxscen. Swedish Beatbox Community grundades för att 
+            Sverige har en stark och växande beatboxscen. Swedish Beatbox Community grundades 2016 för att 
             samla och lyfta svenska beatboxare, arrangera tävlingar och workshops, och visa Sverige 
             på den internationella scenen.
           </p>
