@@ -428,10 +428,7 @@ export default function Hem() {
 
       {/* Social media */}
       <section className="relative py-24 overflow-hidden bg-background">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-primary/5 blur-3xl" />
-        </div>
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary mb-3">Sociala medier</span>
             <h2 className="text-4xl font-extrabold sbc-text-gradient mb-3">Häng med oss</h2>
