@@ -77,14 +77,6 @@ export default function OmBeatboxing() {
             allt från ett enda instrument: den mänskliga rösten.
           </p>
 
-          <h2>Historien</h2>
-          <p>
-            Beatboxing uppstod som en del av hip hop-kulturen under tidigt 1980-tal. 
-            Pionjärer som Doug E. Fresh, Biz Markie och Rahzel lade grunden för konstformen. 
-            Under 2000-talet exploderade beatboxing globalt tack vare internet och tävlingar som 
-            World Beatbox Championship.
-          </p>
-
           <h2>Beatboxing i Sverige</h2>
           <p>
             Sverige har en stark och växande beatboxscen. Swedish Beatbox Community grundades för att 
