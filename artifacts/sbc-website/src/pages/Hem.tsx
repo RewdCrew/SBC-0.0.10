@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { useListVideos, useListProducts, useListReviews, useCreateReview } from "@workspace/api-client-react";
-import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook, Star } from "lucide-react";
+import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook, Star, Mic2 } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 import { useSEO } from "@/hooks/useSEO";
 
@@ -353,11 +353,12 @@ export default function Hem() {
       <section className="py-24 bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center mb-12">Vad vi erbjuder</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: Music, title: "Workshops", desc: "Lär dig beatboxingens grunder med erfarna instruktörer." },
               { icon: Users, title: "Community", desc: "Gå med i Sveriges mest aktiva Beatboxgemenskap och delta i tävlingar." },
               { icon: Calendar, title: "Events", desc: "Uppträdanden, festivaler och jamssessions." },
+              { icon: Mic2, title: "Boka en beatboxare", desc: "Boka en professionell beatboxare till ditt event, skolbesök eller framträdande." },
             ].map((f) => (
               <div key={f.title} className="rounded-xl border border-border bg-card p-6">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
