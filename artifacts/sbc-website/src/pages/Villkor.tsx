@@ -74,8 +74,8 @@ export default function Villkor() {
           <h2>8. Kontakt</h2>
           <p>
             Frågor om användarvillkoren kan skickas till{" "}
-            <a href="mailto:hej@sbcommunity.se" className="text-primary hover:underline">
-              hej@sbcommunity.se
+            <a href="mailto:Swebeatbox@gmail.com" className="text-primary hover:underline">
+              Swebeatbox@gmail.com
             </a>
           </p>
         </section>
