@@ -75,8 +75,8 @@ export default function Integritetspolicy() {
           <p>
             Har du frågor om vår integritetspolicy eller vill utöva dina rättigheter? 
             Kontakta oss på{" "}
-            <a href="mailto:integritet@sbcommunity.se" className="text-primary hover:underline">
-              integritet@sbcommunity.se
+            <a href="mailto:Swebeatbox@gmail.com" className="text-primary hover:underline">
+              Swebeatbox@gmail.com
             </a>
           </p>
         </section>
