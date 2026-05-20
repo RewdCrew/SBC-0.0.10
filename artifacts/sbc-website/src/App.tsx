@@ -147,9 +147,17 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [location]);
+  return null;
+}
+
 function AppRoutes() {
   return (
-    <Switch>
+    <>
+      <ScrollToTop />
+      <Switch>
       <Route path="/" component={HomeRedirect} />
       <Route path="/om-beatboxing">
         <PublicLayout><OmBeatboxing /></PublicLayout>
@@ -176,6 +184,7 @@ function AppRoutes() {
         <PublicLayout><NotFound /></PublicLayout>
       </Route>
     </Switch>
+    </>
   );
 }
 
