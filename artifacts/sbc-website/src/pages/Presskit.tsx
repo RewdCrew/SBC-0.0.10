@@ -118,7 +118,7 @@ export default function Presskit() {
           </p>
           <h3>Snabba fakta</h3>
           <ul>
-            <li>Grundat: 2015</li>
+            <li>Grundat: 2016</li>
             <li>Aktiva medlemmar: 200+</li>
             <li>Arrangerade events: 50+</li>
             <li>Nationella mästare: 12</li>
