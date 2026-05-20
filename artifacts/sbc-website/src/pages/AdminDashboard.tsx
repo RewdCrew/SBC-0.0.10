@@ -8,6 +8,7 @@ import {
   useListProducts,
   useCreateProduct,
   useDeleteProduct,
+  useUpdateProduct,
   useListVideos,
   useCreateVideo,
   useDeleteVideo,
@@ -39,6 +40,7 @@ import {
   BellOff,
   Star,
   MessageSquare,
+  Pencil,
 } from "lucide-react";
 
 type Tab = "oversikt" | "bokningar" | "produkter" | "videor" | "statistik" | "anvandare" | "recensioner";
@@ -157,12 +159,24 @@ function BookingsTab() {
   );
 }
 
+const emptyForm = { name: "", description: "", price: "", imageUrl: "", active: true };
+
 function ProductsTab() {
   const { data: products, refetch } = useListProducts({});
-  const createProduct = useCreateProduct({ mutation: { onSuccess: () => { refetch(); setForm({ name: "", description: "", price: "", imageUrl: "", active: true }); setAdding(false); } } });
+  const createProduct = useCreateProduct({ mutation: { onSuccess: () => { refetch(); setForm(emptyForm); setAdding(false); } } });
   const deleteProduct = useDeleteProduct({ mutation: { onSuccess: () => refetch() } });
+  const updateProduct = useUpdateProduct({ mutation: { onSuccess: () => { refetch(); setEditingId(null); setForm(emptyForm); } } });
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ name: "", description: "", price: "", imageUrl: "", active: true });
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState(emptyForm);
+
+  function startEdit(p: { id: number; name: string; description?: string | null; price: number; imageUrl?: string | null; active: boolean }) {
+    setEditingId(p.id);
+    setAdding(false);
+    setForm({ name: p.name, description: p.description ?? "", price: String(p.price), imageUrl: p.imageUrl ?? "", active: p.active });
+  }
+
+  const inputCls = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <div>
@@ -170,7 +184,7 @@ function ProductsTab() {
         <h2 className="text-xl font-bold">Produkter</h2>
         <button
           type="button"
-          onClick={() => setAdding(!adding)}
+          onClick={() => { setAdding(!adding); setEditingId(null); setForm(emptyForm); }}
           className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90"
         >
           <Plus className="h-3.5 w-3.5" /> Ny produkt
@@ -185,37 +199,13 @@ function ProductsTab() {
             createProduct.mutate({ data: { name: form.name, description: form.description, price: parseFloat(form.price), imageUrl: form.imageUrl || undefined, active: form.active } });
           }}
         >
+          <p className="text-sm font-semibold text-muted-foreground">Ny produkt</p>
           <div className="grid grid-cols-2 gap-3">
-            <input
-              placeholder="Namn *"
-              required
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <input
-              placeholder="Pris (kr) *"
-              required
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.price}
-              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            />
+            <input placeholder="Namn *" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className={inputCls} />
+            <input placeholder="Pris (kr) *" required type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} className={inputCls} />
           </div>
-          <input
-            placeholder="Beskrivning"
-            value={form.description}
-            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          <input
-            placeholder="Bild-URL (valfritt)"
-            value={form.imageUrl}
-            onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          />
+          <input placeholder="Beskrivning" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className={inputCls} />
+          <input placeholder="Bild-URL (valfritt)" value={form.imageUrl} onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))} className={inputCls} />
           <div className="flex gap-2">
             <button type="submit" disabled={createProduct.isPending} className="h-8 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
               {createProduct.isPending ? "Sparar..." : "Spara"}
@@ -231,19 +221,62 @@ function ProductsTab() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {products?.map((p) => (
           <div key={p.id} className="rounded-xl border border-border bg-card p-4">
-            {p.imageUrl && <img src={p.imageUrl} alt={p.name} className="w-full aspect-square object-cover rounded-lg mb-3" loading="lazy" />}
-            <h3 className="font-semibold">{p.name}</h3>
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
-            <div className="flex items-center justify-between mt-3">
-              <span className="font-bold text-primary">{p.price.toFixed(0)} kr</span>
-              <button
-                type="button"
-                onClick={() => { if (confirm("Ta bort produkten?")) deleteProduct.mutate({ id: p.id }); }}
-                className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
+            {editingId === p.id ? (
+              <form
+                className="space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateProduct.mutate({ id: p.id, data: { name: form.name, description: form.description, price: parseFloat(form.price), imageUrl: form.imageUrl || undefined, active: form.active } });
+                }}
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+                <p className="text-xs font-semibold text-muted-foreground mb-1">Redigera produkt</p>
+                <input placeholder="Namn *" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className={inputCls} />
+                <div className="grid grid-cols-2 gap-2">
+                  <input placeholder="Pris (kr) *" required type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} className={inputCls} />
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" checked={form.active} onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))} className="rounded" />
+                    Aktiv
+                  </label>
+                </div>
+                <input placeholder="Beskrivning" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className={inputCls} />
+                <input placeholder="Bild-URL" value={form.imageUrl} onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))} className={inputCls} />
+                <div className="flex gap-2">
+                  <button type="submit" disabled={updateProduct.isPending} className="h-8 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                    {updateProduct.isPending ? "Sparar..." : "Spara"}
+                  </button>
+                  <button type="button" onClick={() => setEditingId(null)} className="h-8 rounded-md border border-border px-4 text-xs font-semibold hover:bg-secondary">
+                    Avbryt
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                {p.imageUrl && <img src={p.imageUrl} alt={p.name} className="w-full aspect-square object-cover rounded-lg mb-3" loading="lazy" />}
+                <h3 className="font-semibold">{p.name}</h3>
+                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
+                <div className="flex items-center justify-between mt-3">
+                  <span className="font-bold text-primary">{p.price.toFixed(0)} kr</span>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(p)}
+                      className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                      title="Redigera"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { if (confirm("Ta bort produkten?")) deleteProduct.mutate({ id: p.id }); }}
+                      className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
+                      title="Ta bort"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </div>
