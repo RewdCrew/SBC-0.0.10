@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useListVideos, useListProducts, useListReviews, useCreateReview } from "@workspace/api-client-react";
 import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook, Star } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
@@ -101,6 +101,53 @@ function ReviewForm() {
 
 function ReviewsSection() {
   const { data: reviews } = useListReviews();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<number>(0);
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragScrollLeft = useRef(0);
+  const isHovered = useRef(false);
+
+  useEffect(() => {
+    if (!reviews || reviews.length === 0) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const speed = 0.4;
+
+    const tick = () => {
+      if (!isDragging.current && !isHovered.current) {
+        el.scrollLeft += speed;
+        if (el.scrollLeft >= el.scrollWidth / 2) {
+          el.scrollLeft = 0;
+        }
+      }
+      animRef.current = requestAnimationFrame(tick);
+    };
+
+    animRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animRef.current);
+  }, [reviews]);
+
+  const onMouseEnter = () => { isHovered.current = true; };
+  const onMouseLeave = () => { isHovered.current = false; isDragging.current = false; };
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    isDragging.current = true;
+    dragStartX.current = e.pageX;
+    dragScrollLeft.current = containerRef.current!.scrollLeft;
+    containerRef.current!.style.cursor = "grabbing";
+  };
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
+    e.preventDefault();
+    const dx = e.pageX - dragStartX.current;
+    containerRef.current!.scrollLeft = dragScrollLeft.current - dx;
+  };
+  const onMouseUp = () => {
+    isDragging.current = false;
+    if (containerRef.current) containerRef.current.style.cursor = "grab";
+  };
 
   if (!reviews || reviews.length === 0) {
     return (
@@ -123,30 +170,40 @@ function ReviewsSection() {
         <p className="text-muted-foreground text-sm">Riktiga upplevelser från riktiga event.</p>
       </div>
 
-      {/* Ticker */}
-      <div className="relative overflow-hidden"
-        style={{ maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)" }}>
-        <div className="ticker-track flex gap-4 w-max">
-          {cards.map((r, i) => (
-            <div key={`${r.id}-${i}`}
-              className="w-72 flex-shrink-0 rounded-2xl border border-border bg-card p-5 flex flex-col gap-3">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }, (_, j) => (
-                  <Star key={j} className={`h-4 w-4 ${j < r.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">"{r.content}"</p>
-              <div className="flex items-center justify-between mt-auto pt-1">
-                <span className="font-semibold text-sm">{r.name}</span>
-                {r.eventType && (
-                  <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                    {r.eventType}
-                  </span>
-                )}
-              </div>
+      <div
+        ref={containerRef}
+        className="ticker-container overflow-x-scroll flex gap-4 px-8 select-none"
+        style={{
+          cursor: "grab",
+          maskImage: "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+        }}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+      >
+        {cards.map((r, i) => (
+          <div
+            key={`${r.id}-${i}`}
+            className="w-72 flex-shrink-0 rounded-2xl border border-border bg-card p-5 flex flex-col gap-3"
+          >
+            <div className="flex gap-0.5">
+              {Array.from({ length: 5 }, (_, j) => (
+                <Star key={j} className={`h-4 w-4 ${j < r.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
+              ))}
             </div>
-          ))}
-        </div>
+            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">"{r.content}"</p>
+            <div className="flex items-center justify-between mt-auto pt-1">
+              <span className="font-semibold text-sm">{r.name}</span>
+              {r.eventType && (
+                <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                  {r.eventType}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
 
       <div className="text-center mt-10">
