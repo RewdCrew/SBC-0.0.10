@@ -113,14 +113,17 @@ function ReviewsSection() {
     const el = containerRef.current;
     if (!el) return;
 
-    const speed = 0.4;
+    const speed = 0.5;
+    let offset = 0;
 
     const tick = () => {
       if (!isDragging.current && !isHovered.current) {
-        el.scrollLeft += speed;
-        if (el.scrollLeft >= el.scrollWidth / 2) {
-          el.scrollLeft = 0;
-        }
+        offset += speed;
+        const half = el.scrollWidth / 2;
+        if (offset >= half) offset = 0;
+        el.scrollLeft = Math.round(offset);
+      } else {
+        offset = el.scrollLeft;
       }
       animRef.current = requestAnimationFrame(tick);
     };
