@@ -1,4 +1,53 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
+
+function FounderBio() {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div className="flex flex-col justify-center p-8 lg:p-12">
+      <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">Grundare</span>
+      <h2 className="text-3xl font-extrabold mb-4">Johannes Gneben Aira</h2>
+      <p className="text-muted-foreground leading-relaxed mb-4">
+        Jag började beatboxa 2008. Och i sju år trodde jag att jag var den enda beatboxaren i hela Sverige.
+        År 2015 bestämde jag mig för att åka till Beatbox-VM med min lillebror — och där och då insåg jag
+        att alla länder i världen hade beatboxare, förutom Sverige. Det var då drömmen skapades.
+      </p>
+
+      {expanded && (
+        <>
+          <p className="text-muted-foreground leading-relaxed mb-4">
+            Vi måste sätta Sverige på kartan. Från och med nu måste jag skapa en community, jag måste bygga
+            någonting i Sverige. Och det var då drömmen skapades, jag skulle bygga det jag saknat i så många år.
+          </p>
+          <p className="text-muted-foreground leading-relaxed mb-4">
+            Sagt och gjort så hamnade jag lite av en slump in i en Messengergrupp med ett gäng svenska
+            beatboxare och började jobba på Fryshuset i Göteborg. Och efter det var bollen i rullning.
+            2017 hade vi vårt första svenska mästerskap. Och sakta men säkert hade vi byggt upp en community
+            från noll till över hundra personer i hela landet.
+          </p>
+          <p className="text-muted-foreground leading-relaxed mb-4">
+            Idag är communityn större än någonsin och nivån i Sverige är internationell. Jag är stolt över
+            att vara en del av den här communityn och nyfiken och exalterad över vad framtiden har att ge.
+          </p>
+        </>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:opacity-80 transition-opacity w-fit"
+      >
+        {expanded ? (
+          <><ChevronUp className="h-4 w-4" /> Läs mindre</>
+        ) : (
+          <><ChevronDown className="h-4 w-4" /> Läs mer</>
+        )}
+      </button>
+    </div>
+  );
+}
 
 export default function OmBeatboxing() {
   useSEO({
@@ -82,19 +131,7 @@ export default function OmBeatboxing() {
               loading="lazy"
             />
           </div>
-          <div className="flex flex-col justify-center p-8 lg:p-12">
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">Grundare</span>
-            <h2 className="text-3xl font-extrabold mb-4">Johannes Gneben Aira</h2>
-            <p className="text-muted-foreground leading-relaxed mb-4">
-              Jag började beatboxa 2008. Och i sju år trodde jag att jag var den enda beatboxaren i hela Sverige. År 2015 bestämde jag mig för att åka till Beatbox-VM med min lillebror. Och alla länder i världen var med och deltog. Till och med Danmark och Finland hade representanter från sina länder. Alla länder i världen hade beatboxare, förutom Sverige. Och där och då insåg jag en sak: jag måste göra en förändring. Vi måste sätta Sverige på kartan. Från och med nu måste jag skapa en community, jag måste bygga någonting i Sverige. Och det var då drömmen skapades, jag skulle bygga det jag saknat i så många år.
-            </p>
-            <p className="text-muted-foreground leading-relaxed mb-4">
-              Sagt och gjort så hamnade jag lite av en slump in i en Messengergrupp med ett gäng svenska beatboxare och började jobba på Fryshuset i Göteborg. Och efter det var bollen i rullning. 2017 hade vi vårt första svenska mästerskap. Och sakta men säkert hade vi byggt upp en community från noll till över hundra personer i hela landet.
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              Idag är communityn större än någonsin och nivån i Sverige är internationell. Jag är stolt över att vara en del av den här communityn och nyfiken och exalterad över vad framtiden har att ge.
-            </p>
-          </div>
+          <FounderBio />
         </div>
       </div>
 
