@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db, productsTable } from "@workspace/db";
 import {
   ListProductsQueryParams,
@@ -44,7 +44,12 @@ router.post("/products", requireAuth, async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [product] = await db.insert(productsTable).values(parsed.data).returning();
+  const { images: insertImages, ...insertRest } = parsed.data;
+  const insertData = {
+    ...insertRest,
+    ...(insertImages !== undefined ? { images: sql`${JSON.stringify(insertImages)}::json` as unknown as string[] } : {}),
+  };
+  const [product] = await db.insert(productsTable).values(insertData).returning();
   res.status(201).json(GetProductResponse.parse(toProductResponse(product)));
 });
 
@@ -73,9 +78,13 @@ router.patch("/products/:id", requireAuth, async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const { images, ...rest } = parsed.data;
   const [product] = await db
     .update(productsTable)
-    .set(parsed.data)
+    .set({
+      ...rest,
+      ...(images !== undefined ? { images: sql`${JSON.stringify(images)}::json` } : {}),
+    })
     .where(eq(productsTable.id, params.data.id))
     .returning();
   if (!product) {
