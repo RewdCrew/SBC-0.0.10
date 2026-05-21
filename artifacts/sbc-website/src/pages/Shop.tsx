@@ -2,6 +2,7 @@ import { useListProducts } from "@workspace/api-client-react";
 import { ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import { useState } from "react";
+import { Link } from "wouter";
 
 function ProductImageCarousel({ images, name }: { images: string[]; name: string }) {
   const [idx, setIdx] = useState(0);
@@ -92,25 +93,22 @@ export default function Shop() {
               ? [p.imageUrl]
               : [];
             return (
-              <div key={p.id} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors">
+              <Link key={p.id} href={`/shop/${p.id}`} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors block">
                 <div className="aspect-square bg-muted overflow-hidden">
                   <ProductImageCarousel images={allImages} name={p.name} />
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold">{p.name}</h3>
+                  <h3 className="font-semibold group-hover:text-primary transition-colors">{p.name}</h3>
                   <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-xl font-bold text-primary">{p.price.toFixed(0)} kr</span>
-                    <button
-                      type="button"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
-                    >
+                    <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground">
                       <ShoppingBag className="h-3.5 w-3.5" />
-                      Köp
-                    </button>
+                      Visa
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

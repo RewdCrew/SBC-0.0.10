@@ -13,6 +13,7 @@ import Hem from "./pages/Hem";
 import OmBeatboxing from "./pages/OmBeatboxing";
 import Boka from "./pages/Boka";
 import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
 import Presskit from "./pages/Presskit";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminSetup from "./pages/AdminSetup";
@@ -167,6 +168,9 @@ function AppRoutes() {
       </Route>
       <Route path="/shop">
         <PublicLayout><Shop /></PublicLayout>
+      </Route>
+      <Route path="/shop/:id">
+        <PublicLayout><ProductDetail /></PublicLayout>
       </Route>
       <Route path="/presskit">
         <PublicLayout><Presskit /></PublicLayout>
