@@ -497,6 +497,54 @@ export default function Hem() {
       {/* Reviews */}
       <ReviewsSection />
 
+      {/* Book a beatboxer */}
+      <section className="py-24 bg-card">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-4xl font-extrabold sbc-text-gradient mb-4">Boka en beatboxare</h2>
+              <p className="text-lg text-muted-foreground mb-6">
+                Vill du ha ett unikt och minnesvärt inslag på ditt event? Vi skickar en av Sveriges bästa beatboxare direkt till dig — oavsett om det är ett företagsevent, en festival, ett bröllop eller en skolföreställning.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "Skräddarsydda shower för alla typer av event",
+                  "Interaktiva workshops och publikdeltagande",
+                  "Erfarenhet av allt från intima klubbar till stora scener",
+                  "Snabb återkoppling och flexibel bokning",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-muted-foreground">
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/boka"
+                className="inline-flex h-12 items-center gap-2 rounded-md bg-primary px-8 text-base font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Skicka bokningsförfrågan <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="rounded-2xl overflow-hidden border border-border bg-background p-8 flex flex-col gap-6">
+              {[
+                { emoji: "🎤", title: "Uppträdanden", desc: "Liveshower med beatbox, loopstation och publikinteraktion." },
+                { emoji: "🎓", title: "Workshops", desc: "Lär ut grunderna i beatbox till din grupp — roligt för alla åldrar." },
+                { emoji: "🏆", title: "Tävlingar & battles", desc: "Arrangera ett battle-event eller ta in domare till er tävling." },
+              ].map(({ emoji, title, desc }) => (
+                <div key={title} className="flex items-start gap-4">
+                  <span className="text-3xl">{emoji}</span>
+                  <div>
+                    <h3 className="font-semibold text-foreground">{title}</h3>
+                    <p className="text-sm text-muted-foreground">{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-24 sbc-gradient">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
