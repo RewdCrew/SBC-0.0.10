@@ -93,11 +93,11 @@ export default function Shop() {
               ? [p.imageUrl]
               : [];
             return (
-              <Link key={p.id} href={`/shop/${p.id}`} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors block">
-                <div className="aspect-square bg-muted overflow-hidden" onClick={(e) => e.preventDefault()}>
+              <div key={p.id} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors">
+                <div className="aspect-square bg-muted overflow-hidden">
                   <ProductImageCarousel images={allImages} name={p.name} />
                 </div>
-                <div className="p-4">
+                <Link href={`/shop/${p.id}`} className="p-4 block">
                   <h3 className="font-semibold group-hover:text-primary transition-colors">{p.name}</h3>
                   <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
                   <div className="mt-4 flex items-center justify-between">
@@ -107,8 +107,8 @@ export default function Shop() {
                       Visa
                     </span>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>
