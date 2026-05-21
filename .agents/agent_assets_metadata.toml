@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "foVmOS2ukaeSss2t75zRa"
+uri = "file://artifacts/sbc-website/public/sbc-source.tar.gz"
+type = "unspecified"
+title = "SBC Källkod (sbc-source.tar.gz)"
