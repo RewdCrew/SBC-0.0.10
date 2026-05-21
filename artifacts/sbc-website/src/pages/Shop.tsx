@@ -94,7 +94,7 @@ export default function Shop() {
               : [];
             return (
               <Link key={p.id} href={`/shop/${p.id}`} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors block">
-                <div className="aspect-square bg-muted overflow-hidden">
+                <div className="aspect-square bg-muted overflow-hidden" onClick={(e) => e.preventDefault()}>
                   <ProductImageCarousel images={allImages} name={p.name} />
                 </div>
                 <div className="p-4">
