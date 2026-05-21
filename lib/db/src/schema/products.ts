@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, integer, boolean, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer, boolean, real, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -8,6 +8,7 @@ export const productsTable = pgTable("products", {
   description: text("description").notNull().default(""),
   price: real("price").notNull(),
   imageUrl: text("image_url"),
+  images: json("images").$type<string[]>().notNull().default([]),
   cloudinaryPublicId: text("cloudinary_public_id"),
   active: boolean("active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),

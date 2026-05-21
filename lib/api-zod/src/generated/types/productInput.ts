@@ -13,6 +13,7 @@ export interface ProductInput {
   /** @minimum 0 */
   price: number;
   imageUrl?: string;
+  images?: string[];
   cloudinaryPublicId?: string;
   active?: boolean;
   sortOrder?: number;

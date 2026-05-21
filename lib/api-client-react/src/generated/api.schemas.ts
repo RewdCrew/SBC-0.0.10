@@ -80,6 +80,7 @@ export interface Product {
   price: number;
   /** @nullable */
   imageUrl?: string | null;
+  images: string[];
   /** @nullable */
   cloudinaryPublicId?: string | null;
   active: boolean;
@@ -95,6 +96,7 @@ export interface ProductInput {
   /** @minimum 0 */
   price: number;
   imageUrl?: string;
+  images?: string[];
   cloudinaryPublicId?: string;
   active?: boolean;
   sortOrder?: number;
@@ -105,6 +107,7 @@ export interface ProductUpdate {
   description?: string;
   price?: number;
   imageUrl?: string;
+  images?: string[];
   cloudinaryPublicId?: string;
   active?: boolean;
   sortOrder?: number;

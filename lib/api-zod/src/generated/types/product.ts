@@ -13,6 +13,7 @@ export interface Product {
   price: number;
   /** @nullable */
   imageUrl?: string | null;
+  images: string[];
   /** @nullable */
   cloudinaryPublicId?: string | null;
   active: boolean;

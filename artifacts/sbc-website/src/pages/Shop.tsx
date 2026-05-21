@@ -1,6 +1,55 @@
 import { useListProducts } from "@workspace/api-client-react";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
+import { useState } from "react";
+
+function ProductImageCarousel({ images, name }: { images: string[]; name: string }) {
+  const [idx, setIdx] = useState(0);
+  if (images.length === 0) {
+    return (
+      <div className="h-full w-full flex items-center justify-center">
+        <ShoppingBag className="h-16 w-16 text-muted-foreground/30" />
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full w-full group/carousel">
+      <img
+        src={images[idx]}
+        alt={`${name} ${idx + 1}`}
+        className="h-full w-full object-cover transition-opacity duration-200"
+      />
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
+            className="absolute left-1 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
+            className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setIdx(i); }}
+                className={`h-1.5 rounded-full transition-all ${i === idx ? "w-4 bg-white" : "w-1.5 bg-white/50"}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function Shop() {
   useSEO({
@@ -36,37 +85,34 @@ export default function Shop() {
 
       {!isLoading && products && products.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((p) => (
-            <div key={p.id} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors">
-              <div className="aspect-square bg-muted overflow-hidden">
-                {p.imageUrl ? (
-                  <img
-                    src={p.imageUrl}
-                    alt={p.name}
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center">
-                    <ShoppingBag className="h-16 w-16 text-muted-foreground/30" />
+          {products.map((p) => {
+            const allImages = p.images?.length
+              ? p.images
+              : p.imageUrl
+              ? [p.imageUrl]
+              : [];
+            return (
+              <div key={p.id} className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-colors">
+                <div className="aspect-square bg-muted overflow-hidden">
+                  <ProductImageCarousel images={allImages} name={p.name} />
+                </div>
+                <div className="p-4">
+                  <h3 className="font-semibold">{p.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-xl font-bold text-primary">{p.price.toFixed(0)} kr</span>
+                    <button
+                      type="button"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" />
+                      Köp
+                    </button>
                   </div>
-                )}
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold">{p.name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-xl font-bold text-primary">{p.price.toFixed(0)} kr</span>
-                  <button
-                    type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5" />
-                    Köp
-                  </button>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

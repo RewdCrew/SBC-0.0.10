@@ -11,6 +11,7 @@ export interface ProductUpdate {
   description?: string;
   price?: number;
   imageUrl?: string;
+  images?: string[];
   cloudinaryPublicId?: string;
   active?: boolean;
   sortOrder?: number;

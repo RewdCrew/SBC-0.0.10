@@ -886,7 +886,7 @@ components:
 
     Product:
       type: object
-      required: [id, name, description, price, active, createdAt, updatedAt]
+      required: [id, name, description, price, active, images, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -898,6 +898,10 @@ components:
           type: number
         imageUrl:
           type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
         cloudinaryPublicId:
           type: ["string", "null"]
         active:
@@ -923,6 +927,10 @@ components:
           minimum: 0
         imageUrl:
           type: string
+        images:
+          type: array
+          items:
+            type: string
         cloudinaryPublicId:
           type: string
         active:
@@ -941,6 +949,10 @@ components:
           type: number
         imageUrl:
           type: string
+        images:
+          type: array
+          items:
+            type: string
         cloudinaryPublicId:
           type: string
         active:
