@@ -15,6 +15,7 @@ import {
   useGetAnalyticsStats,
   useSubscribePush,
   useUnsubscribePush,
+  useListReviews,
   useListPendingReviews,
   useApproveReview,
   useDeleteReview,
@@ -583,7 +584,9 @@ function AnvandareTab() {
 }
 
 function RecensionerTab() {
-  const { data: pending, refetch } = useListPendingReviews();
+  const { data: pending, refetch: refetchPending } = useListPendingReviews();
+  const { data: approved, refetch: refetchApproved } = useListReviews();
+  const refetch = () => { refetchPending(); refetchApproved(); };
   const approve = useApproveReview({ mutation: { onSuccess: () => refetch() } });
   const remove = useDeleteReview({ mutation: { onSuccess: () => refetch() } });
 
@@ -649,6 +652,50 @@ function RecensionerTab() {
           ))}
         </div>
       )}
+
+      {/* Approved reviews */}
+      <div className="mt-10">
+        <h2 className="text-xl font-bold mb-6">Godkända recensioner</h2>
+        {!approved || approved.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-12 text-center">
+            <MessageSquare className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground">Inga godkända recensioner ännu.</p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {approved.map((r) => (
+              <div key={r.id} className="rounded-xl border border-green-800/30 bg-card p-5">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="font-semibold">{r.name}</span>
+                      {r.eventType && (
+                        <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                          {r.eventType}
+                        </span>
+                      )}
+                      <div className="flex gap-0.5">{stars(r.rating)}</div>
+                      <span className="text-xs text-green-500 font-medium">● Publicerad</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-1 line-clamp-4">{r.content}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(r.createdAt).toLocaleDateString("sv-SE")}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => remove.mutate({ id: r.id })}
+                    disabled={remove.isPending}
+                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-destructive hover:opacity-90 px-3 text-sm font-medium text-destructive-foreground disabled:opacity-50 flex-shrink-0"
+                  >
+                    <Trash2 className="h-4 w-4" /> Radera
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
