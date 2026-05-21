@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useEffect, useRef, useState } from "react";
-import { useListVideos, useListProducts, useListReviews, useCreateReview } from "@workspace/api-client-react";
+import { useListVideos, useListReviews, useCreateReview } from "@workspace/api-client-react";
 import { ChevronRight, Music, Users, Zap, Calendar, Youtube, Instagram, Facebook, Star } from "lucide-react";
 import sbcLogo from "@assets/SBC_logo_transparent_1779105703372.png";
 import { useSEO } from "@/hooks/useSEO";
@@ -263,10 +263,7 @@ export default function Hem() {
   }, []);
 
   const { data: videos } = useListVideos();
-  const { data: products } = useListProducts({ active: true });
-
   const featuredVideos = videos?.filter((v) => v.featured).slice(0, 3) ?? videos?.slice(0, 3) ?? [];
-  const featuredProducts = products?.slice(0, 3) ?? [];
 
   return (
     <div>
@@ -406,40 +403,6 @@ export default function Hem() {
         </section>
       )}
 
-      {/* Shop preview */}
-      {featuredProducts.length > 0 && (
-        <section className="py-24 bg-background">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-10">
-              <h2 className="text-3xl font-bold">SBC Merch</h2>
-              <Link href="/shop" className="text-sm text-primary hover:underline flex items-center gap-1">
-                Se alla produkter <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {featuredProducts.map((p) => (
-                <div key={p.id} className="rounded-xl border border-border bg-card overflow-hidden">
-                  {p.imageUrl && (
-                    <div className="aspect-square bg-muted">
-                      <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
-                    </div>
-                  )}
-                  {!p.imageUrl && (
-                    <div className="aspect-square bg-muted flex items-center justify-center">
-                      <span className="text-4xl">👕</span>
-                    </div>
-                  )}
-                  <div className="p-4">
-                    <h3 className="font-semibold">{p.name}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-                    <p className="mt-3 text-lg font-bold text-primary">{p.price.toFixed(0)} kr</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Social media */}
       <section className="relative py-24 overflow-hidden bg-background">
