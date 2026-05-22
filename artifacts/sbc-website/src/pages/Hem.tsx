@@ -173,6 +173,44 @@ function ReviewsSection() {
     );
   }
 
+  const ReviewCard = ({ r }: { r: typeof reviews[0] }) => (
+    <div className="w-72 flex-shrink-0 rounded-2xl border border-border bg-card p-5 flex flex-col gap-3">
+      <div className="flex gap-0.5">
+        {Array.from({ length: 5 }, (_, j) => (
+          <Star key={j} className={`h-4 w-4 ${j < r.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">"{r.content}"</p>
+      <div className="flex items-center justify-between mt-auto pt-1">
+        <div>
+          <span className="font-semibold text-sm block">{r.name}</span>
+          <span className="text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("sv-SE")}</span>
+        </div>
+        {r.eventType && (
+          <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+            {r.eventType}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  // If too few reviews to scroll nicely, show a static grid instead
+  if (reviews.length < 3) {
+    return (
+      <section className="py-20 bg-background">
+        <div className="text-center mb-10 px-4">
+          <h2 className="text-3xl font-extrabold mb-2 sbc-text-gradient">Vad våra kunder säger</h2>
+          <p className="text-muted-foreground text-sm">Riktiga upplevelser från riktiga event.</p>
+        </div>
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-4 justify-center">
+          {reviews.map((r) => <ReviewCard key={r.id} r={r} />)}
+        </div>
+        <div className="text-center mt-10"><ReviewForm /></div>
+      </section>
+    );
+  }
+
   const cards = [...reviews, ...reviews];
 
   return (
@@ -195,27 +233,7 @@ function ReviewsSection() {
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
       >
-        {cards.map((r, i) => (
-          <div
-            key={`${r.id}-${i}`}
-            className="w-72 flex-shrink-0 rounded-2xl border border-border bg-card p-5 flex flex-col gap-3"
-          >
-            <div className="flex gap-0.5">
-              {Array.from({ length: 5 }, (_, j) => (
-                <Star key={j} className={`h-4 w-4 ${j < r.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">"{r.content}"</p>
-            <div className="flex items-center justify-between mt-auto pt-1">
-              <span className="font-semibold text-sm">{r.name}</span>
-              {r.eventType && (
-                <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                  {r.eventType}
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
+        {cards.map((r, i) => <ReviewCard key={`${r.id}-${i}`} r={r} />)}
       </div>
 
       <div className="text-center mt-10">

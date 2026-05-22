@@ -777,6 +777,40 @@ export const ApproveReviewResponse = zod.object({
 
 
 /**
+ * @summary Update a review (admin)
+ */
+export const UpdateReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const updateReviewBodyRatingMax = 5;
+
+
+
+export const UpdateReviewBody = zod.object({
+  "name": zod.string().optional(),
+  "eventType": zod.string().optional(),
+  "rating": zod.number().min(1).max(updateReviewBodyRatingMax).optional(),
+  "content": zod.string().optional()
+})
+
+export const updateReviewResponseRatingMax = 5;
+
+
+
+export const UpdateReviewResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "eventType": zod.string(),
+  "rating": zod.number().min(1).max(updateReviewResponseRatingMax),
+  "content": zod.string(),
+  "approved": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
  * @summary Delete a review (admin)
  */
 export const DeleteReviewParams = zod.object({

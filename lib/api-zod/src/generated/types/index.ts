@@ -35,6 +35,7 @@ export * from './pushSubscribeBodyKeys';
 export * from './pushUnsubscribeBody';
 export * from './review';
 export * from './reviewInput';
+export * from './reviewUpdate';
 export * from './seoMetadata';
 export * from './seoMetadataInput';
 export * from './siteContent';

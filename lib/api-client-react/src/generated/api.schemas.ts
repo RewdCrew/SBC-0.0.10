@@ -348,6 +348,17 @@ export interface ReviewInput {
   content: string;
 }
 
+export interface ReviewUpdate {
+  name?: string;
+  eventType?: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating?: number;
+  content?: string;
+}
+
 export type SubscribePush201 = {
   ok?: boolean;
 };

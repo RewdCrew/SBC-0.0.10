@@ -8,6 +8,9 @@ import {
   ApproveReviewParams,
   ApproveReviewResponse,
   DeleteReviewParams,
+  UpdateReviewParams,
+  UpdateReviewBody,
+  UpdateReviewResponse,
 } from "@workspace/api-zod";
 import { getAuth } from "@clerk/express";
 
@@ -81,6 +84,21 @@ router.patch("/reviews/:id/approve", requireAuth, async (req, res): Promise<void
     return;
   }
   res.json(ApproveReviewResponse.parse(toReviewResponse(review)));
+});
+
+// Admin: update a review
+router.patch("/reviews/:id", requireAuth, async (req, res): Promise<void> => {
+  const params = UpdateReviewParams.safeParse(req.params);
+  const body = UpdateReviewBody.safeParse(req.body);
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
+  const [review] = await db
+    .update(reviewsTable)
+    .set(body.data)
+    .where(eq(reviewsTable.id, params.data.id))
+    .returning();
+  if (!review) { res.status(404).json({ error: "Review not found" }); return; }
+  res.json(UpdateReviewResponse.parse(toReviewResponse(review)));
 });
 
 // Admin: delete a review

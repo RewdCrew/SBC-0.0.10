@@ -19,6 +19,7 @@ import {
   useListPendingReviews,
   useApproveReview,
   useDeleteReview,
+  useUpdateReview,
 } from "@workspace/api-client-react";
 import {
   LayoutDashboard,
@@ -589,14 +590,77 @@ function RecensionerTab() {
   const refetch = () => { refetchPending(); refetchApproved(); };
   const approve = useApproveReview({ mutation: { onSuccess: () => refetch() } });
   const remove = useDeleteReview({ mutation: { onSuccess: () => refetch() } });
+  const update = useUpdateReview({ mutation: { onSuccess: () => { refetch(); setEditing(null); } } });
+  const [editing, setEditing] = useState<null | { id: number; name: string; eventType: string; rating: number; content: string }>(null);
 
   const stars = (n: number) =>
     Array.from({ length: 5 }, (_, i) => (
       <Star key={i} className={`h-3.5 w-3.5 ${i < n ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
     ));
 
+  const ReviewRow = ({ r, showApprove }: { r: { id: number; name: string; eventType: string; rating: number; content: string; createdAt: string; approved: boolean }; showApprove: boolean }) => (
+    <div className={`rounded-xl border bg-card p-5 ${r.approved ? "border-green-800/30" : "border-border"}`}>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <span className="font-semibold">{r.name}</span>
+            {r.eventType && <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">{r.eventType}</span>}
+            <div className="flex gap-0.5">{stars(r.rating)}</div>
+            {r.approved && <span className="text-xs text-green-500 font-medium">● Publicerad</span>}
+          </div>
+          <p className="text-sm text-muted-foreground mb-1 line-clamp-4">{r.content}</p>
+          <p className="text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("sv-SE")}</p>
+        </div>
+        <div className="flex gap-2 flex-shrink-0 flex-wrap">
+          {showApprove && (
+            <button type="button" onClick={() => approve.mutate({ id: r.id })} disabled={approve.isPending}
+              className="inline-flex items-center gap-1.5 h-8 rounded-md bg-green-600 hover:bg-green-700 px-3 text-sm font-medium text-white disabled:opacity-50">
+              <Check className="h-4 w-4" /> Godkänn
+            </button>
+          )}
+          <button type="button" onClick={() => setEditing({ id: r.id, name: r.name, eventType: r.eventType, rating: r.rating, content: r.content })}
+            className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border hover:bg-secondary px-3 text-sm font-medium disabled:opacity-50">
+            <Pencil className="h-3.5 w-3.5" /> Redigera
+          </button>
+          <button type="button" onClick={() => remove.mutate({ id: r.id })} disabled={remove.isPending}
+            className="inline-flex items-center gap-1.5 h-8 rounded-md bg-destructive hover:opacity-90 px-3 text-sm font-medium text-destructive-foreground disabled:opacity-50">
+            <Trash2 className="h-4 w-4" /> Radera
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div>
+      {/* Edit modal */}
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 flex flex-col gap-4">
+            <h3 className="text-lg font-bold">Redigera recension</h3>
+            <div className="flex flex-col gap-3">
+              <input className="input-base" placeholder="Namn" value={editing.name} onChange={e => setEditing(v => v && ({ ...v, name: e.target.value }))} />
+              <input className="input-base" placeholder="Eventtyp (valfri)" value={editing.eventType} onChange={e => setEditing(v => v && ({ ...v, eventType: e.target.value }))} />
+              <div className="flex gap-1">
+                {[1,2,3,4,5].map(n => (
+                  <button key={n} type="button" onClick={() => setEditing(v => v && ({ ...v, rating: n }))}>
+                    <Star className={`h-5 w-5 ${n <= editing.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"}`} />
+                  </button>
+                ))}
+              </div>
+              <textarea className="input-base min-h-[100px] resize-none" placeholder="Innehåll" value={editing.content} onChange={e => setEditing(v => v && ({ ...v, content: e.target.value }))} />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <button type="button" onClick={() => setEditing(null)} className="h-9 px-4 rounded-md border border-border text-sm hover:bg-secondary">Avbryt</button>
+              <button type="button" disabled={update.isPending} onClick={() => update.mutate({ id: editing.id, data: { name: editing.name, eventType: editing.eventType, rating: editing.rating, content: editing.content } })}
+                className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                {update.isPending ? "Sparar…" : "Spara"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold">Recensioner att godkänna</h2>
         <button type="button" onClick={() => refetch()} className="p-2 text-muted-foreground hover:text-foreground">
@@ -611,49 +675,10 @@ function RecensionerTab() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {pending.map((r) => (
-            <div key={r.id} className="rounded-xl border border-border bg-card p-5">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="font-semibold">{r.name}</span>
-                    {r.eventType && (
-                      <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                        {r.eventType}
-                      </span>
-                    )}
-                    <div className="flex gap-0.5">{stars(r.rating)}</div>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-1 line-clamp-4">{r.content}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(r.createdAt).toLocaleDateString("sv-SE")}
-                  </p>
-                </div>
-                <div className="flex gap-2 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => approve.mutate({ id: r.id })}
-                    disabled={approve.isPending}
-                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-green-600 hover:bg-green-700 px-3 text-sm font-medium text-white disabled:opacity-50"
-                  >
-                    <Check className="h-4 w-4" /> Godkänn
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove.mutate({ id: r.id })}
-                    disabled={remove.isPending}
-                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-destructive hover:opacity-90 px-3 text-sm font-medium text-destructive-foreground disabled:opacity-50"
-                  >
-                    <Trash2 className="h-4 w-4" /> Radera
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+          {pending.map(r => <ReviewRow key={r.id} r={r} showApprove={true} />)}
         </div>
       )}
 
-      {/* Approved reviews */}
       <div className="mt-10">
         <h2 className="text-xl font-bold mb-6">Godkända recensioner</h2>
         {!approved || approved.length === 0 ? (
@@ -663,36 +688,7 @@ function RecensionerTab() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {approved.map((r) => (
-              <div key={r.id} className="rounded-xl border border-green-800/30 bg-card p-5">
-                <div className="flex items-start justify-between gap-4 flex-wrap">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="font-semibold">{r.name}</span>
-                      {r.eventType && (
-                        <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                          {r.eventType}
-                        </span>
-                      )}
-                      <div className="flex gap-0.5">{stars(r.rating)}</div>
-                      <span className="text-xs text-green-500 font-medium">● Publicerad</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-1 line-clamp-4">{r.content}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(r.createdAt).toLocaleDateString("sv-SE")}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => remove.mutate({ id: r.id })}
-                    disabled={remove.isPending}
-                    className="inline-flex items-center gap-1.5 h-8 rounded-md bg-destructive hover:opacity-90 px-3 text-sm font-medium text-destructive-foreground disabled:opacity-50 flex-shrink-0"
-                  >
-                    <Trash2 className="h-4 w-4" /> Radera
-                  </button>
-                </div>
-              </div>
-            ))}
+            {approved.map(r => <ReviewRow key={r.id} r={r} showApprove={false} />)}
           </div>
         )}
       </div>
