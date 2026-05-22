@@ -1,3 +1,6 @@
+// Required for the service worker to be considered active by some browsers
+self.addEventListener("fetch", () => {});
+
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   const title = data.title || "Swedish Beatbox Community";

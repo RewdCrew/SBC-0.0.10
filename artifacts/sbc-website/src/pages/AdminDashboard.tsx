@@ -705,41 +705,70 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0))) as Uint8Array<ArrayBuffer>;
 }
 
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function isInStandaloneMode() {
+  return ("standalone" in navigator && (navigator as { standalone?: boolean }).standalone === true) ||
+    window.matchMedia("(display-mode: standalone)").matches;
+}
+
 function PushNotificationCard() {
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
     typeof Notification !== "undefined" ? Notification.permission : "unsupported"
   );
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const subscribeMutation = useSubscribePush();
   const unsubscribeMutation = useUnsubscribePush();
 
-  const isSupported =
-    permission !== "unsupported" &&
-    "serviceWorker" in navigator &&
-    "PushManager" in window;
+  const swSupported = "serviceWorker" in navigator && "PushManager" in window;
+  const notifSupported = permission !== "unsupported";
+  const isSupported = notifSupported && swSupported;
+
+  // iOS requires PWA (standalone) mode for push
+  const iosNotPwa = isIos() && !isInStandaloneMode();
 
   useEffect(() => {
-    if (!isSupported) return;
+    if (!isSupported || iosNotPwa) return;
     navigator.serviceWorker.ready.then((reg) => {
       reg.pushManager.getSubscription().then((sub) => {
         setSubscribed(!!sub);
       });
     });
-  }, [isSupported]);
+  }, [isSupported, iosNotPwa]);
 
   const handleEnable = async () => {
     if (!isSupported || !VAPID_PUBLIC_KEY) return;
     setLoading(true);
+    setError(null);
     try {
       const perm = await Notification.requestPermission();
       setPermission(perm);
-      if (perm !== "granted") return;
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
+      if (perm !== "granted") { setLoading(false); return; }
+      let reg: ServiceWorkerRegistration;
+      try {
+        reg = await navigator.serviceWorker.ready;
+      } catch {
+        throw new Error("Service worker kunde inte aktiveras. Testa att ladda om sidan.");
+      }
+      let sub: PushSubscription;
+      try {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (msg.includes("permission") || msg.includes("denied")) {
+          throw new Error("Notiser är blockerade i webbläsarens inställningar.");
+        }
+        if (isIos() && !isInStandaloneMode()) {
+          throw new Error("På iPhone/iPad måste du installera sidan som en app (Dela → Lägg till på hemskärmen) för att aktivera notiser.");
+        }
+        throw new Error("Push-prenumerationen misslyckades. Kontrollera att sidan laddats via HTTPS och försök igen.");
+      }
       const json = sub.toJSON();
       await subscribeMutation.mutateAsync({
         data: {
@@ -748,8 +777,8 @@ function PushNotificationCard() {
         },
       });
       setSubscribed(true);
-    } catch {
-      /* ignore */
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Något gick fel. Försök igen.");
     } finally {
       setLoading(false);
     }
@@ -758,6 +787,7 @@ function PushNotificationCard() {
   const handleDisable = async () => {
     if (!isSupported) return;
     setLoading(true);
+    setError(null);
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
@@ -766,8 +796,8 @@ function PushNotificationCard() {
         await sub.unsubscribe();
       }
       setSubscribed(false);
-    } catch {
-      /* ignore */
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Kunde inte avaktivera notiser.");
     } finally {
       setLoading(false);
     }
@@ -781,8 +811,29 @@ function PushNotificationCard() {
           <h3 className="font-semibold text-sm">Push-notiser</h3>
         </div>
         <p className="text-xs text-muted-foreground">
-          Din webbläsare stöder inte push-notiser. Installera sidan som en PWA på din telefon för att aktivera.
+          {isIos()
+            ? "På iPhone/iPad behöver du installera sidan som en app (tryck Dela → Lägg till på hemskärmen) och sedan öppna den därifrån för att aktivera push-notiser."
+            : "Din webbläsare stöder inte push-notiser."}
         </p>
+      </div>
+    );
+  }
+
+  if (iosNotPwa) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center gap-3 mb-2">
+          <BellOff className="h-5 w-5 text-muted-foreground" />
+          <h3 className="font-semibold text-sm">Push-notiser</h3>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          På iPhone/iPad måste du installera sidan som en app för att aktivera push-notiser:
+        </p>
+        <ol className="mt-2 text-xs text-muted-foreground list-decimal list-inside space-y-1">
+          <li>Tryck på delningsikonen <span className="font-mono bg-secondary px-1 rounded">⎙</span> i Safari</li>
+          <li>Välj <strong>Lägg till på hemskärmen</strong></li>
+          <li>Öppna appen och aktivera notiser härifrån</li>
+        </ol>
       </div>
     );
   }
@@ -798,9 +849,12 @@ function PushNotificationCard() {
           ? "Du får notiser direkt på den här enheten när en ny bokningsförfrågan skickas in."
           : "Aktivera för att få en notis på den här enheten när någon skickar in en bokningsförfrågan."}
       </p>
+      {error && (
+        <p className="text-xs text-red-400 mb-3">{error}</p>
+      )}
       {permission === "denied" ? (
         <p className="text-xs text-red-400">
-          Du har blockerat notiser för den här sidan. Ändra det i webbläsarens inställningar.
+          Du har blockerat notiser för den här sidan. Ändra det i webbläsarens inställningar och ladda om sidan.
         </p>
       ) : subscribed ? (
         <button
