@@ -370,10 +370,10 @@ export default function Hem() {
           <h2 className="text-3xl font-bold text-center mb-12">Vad vi erbjuder</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
+              { icon: Zap, title: "Boka en beatboxare", desc: "Ta in en beatboxare till ditt event — shower, workshops och battles.", href: "/boka" },
               { icon: Music, title: "Workshops", desc: "Lär dig beatboxingens grunder med erfarna instruktörer." },
               { icon: Users, title: "Community", desc: "Gå med i Sveriges mest aktiva Beatboxgemenskap och delta i tävlingar." },
               { icon: Calendar, title: "Events", desc: "Uppträdanden, festivaler och jamssessions." },
-              { icon: Zap, title: "Boka en beatboxare", desc: "Ta in en beatboxare till ditt event — shower, workshops och battles.", href: "/boka" },
             ].map((f) => (
               f.href ? (
                 <Link key={f.title} href={f.href} className="rounded-xl border border-primary/40 bg-card p-6 hover:border-primary transition-colors group">
