@@ -329,8 +329,8 @@ export default function Hem() {
               { id: "toYDDClnM_Y", start: 228 },
               { id: "stbuBNq5-Vo", start: 6 },
               { id: "43lh5x5y4eg", start: null },
-            ].map(({ id, start }) => (
-              <div key={id} className="overflow-hidden rounded-xl border border-border bg-card">
+            ].map(({ id, start }, i) => (
+              <div key={id} className={`overflow-hidden rounded-xl border border-border bg-card${i >= 2 ? " hidden md:block" : ""}`}>
                 <div className="aspect-video">
                   <iframe
                     src={`https://www.youtube.com/embed/${id}${start ? `?start=${start}` : ""}`}
