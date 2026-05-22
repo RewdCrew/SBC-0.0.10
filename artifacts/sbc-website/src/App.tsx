@@ -91,7 +91,13 @@ const clerkAppearance = {
 
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 gap-4">
+      <a
+        href="/"
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        ← Tillbaka till startsidan
+      </a>
       <SignIn routing="path" path={`${basePath}/sign-in`} />
     </div>
   );
