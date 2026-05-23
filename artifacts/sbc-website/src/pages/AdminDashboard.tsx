@@ -59,6 +59,7 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 
 function BookingsTab() {
   const { data: bookings, refetch } = useListBookings({});
+  useEffect(() => { const id = setInterval(refetch, 30_000); return () => clearInterval(id); }, [refetch]);
   const updateBooking = useUpdateBooking({ mutation: { onSuccess: () => refetch() } });
   const deleteBooking = useDeleteBooking({ mutation: { onSuccess: () => refetch() } });
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -886,7 +887,8 @@ function PushNotificationCard() {
 }
 
 function OversiktTab() {
-  const { data: bookings } = useListBookings({});
+  const { data: bookings, refetch: refetchBookings } = useListBookings({});
+  useEffect(() => { const id = setInterval(refetchBookings, 30_000); return () => clearInterval(id); }, [refetchBookings]);
   const { data: products } = useListProducts({});
   const { data: videos } = useListVideos();
 
