@@ -3,12 +3,16 @@ import webpush from "web-push";
 import { db, pushSubscriptionsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
+import { logger } from "../../lib/logger";
 
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY ?? "";
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY ?? "";
 
 if (VAPID_PUBLIC && VAPID_PRIVATE) {
-  webpush.setVapidDetails("mailto:info@sbcommunity.se", VAPID_PUBLIC, VAPID_PRIVATE);
+  webpush.setVapidDetails("mailto:Swebeatbox@gmail.com", VAPID_PUBLIC, VAPID_PRIVATE);
+  logger.info("web-push VAPID configured");
+} else {
+  logger.warn("web-push VAPID keys missing — push notifications disabled");
 }
 
 type SubscribeBodyType = {
@@ -68,8 +72,12 @@ export async function sendBookingPushNotification(booking: {
   eventType: string;
   eventDate: string;
 }) {
-  if (!VAPID_PUBLIC || !VAPID_PRIVATE) return;
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+    logger.warn("sendBookingPushNotification: VAPID keys not set, skipping");
+    return;
+  }
   const subs = await db.select().from(pushSubscriptionsTable);
+  logger.info({ subCount: subs.length }, "sendBookingPushNotification: sending to subscribers");
   if (subs.length === 0) return;
 
   const payload = JSON.stringify({
@@ -79,17 +87,23 @@ export async function sendBookingPushNotification(booking: {
     tag: "new-booking",
   });
 
-  await Promise.allSettled(
+  const results = await Promise.allSettled(
     subs.map((sub) =>
       webpush
         .sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload)
-        .catch(async (err: { statusCode?: number }) => {
+        .then(() => {
+          logger.info({ endpoint: sub.endpoint.slice(0, 60) }, "push notification sent");
+        })
+        .catch(async (err: { statusCode?: number; body?: string; message?: string }) => {
+          logger.error({ statusCode: err.statusCode, body: err.body, message: err.message, endpoint: sub.endpoint.slice(0, 60) }, "push notification failed");
           if (err.statusCode === 410 || err.statusCode === 404) {
+            logger.info("removing expired push subscription");
             await db.delete(pushSubscriptionsTable).where(eq(pushSubscriptionsTable.endpoint, sub.endpoint));
           }
         })
     )
   );
+  logger.info({ sent: results.filter(r => r.status === "fulfilled").length, failed: results.filter(r => r.status === "rejected").length }, "sendBookingPushNotification complete");
 }
 
 export default router;
