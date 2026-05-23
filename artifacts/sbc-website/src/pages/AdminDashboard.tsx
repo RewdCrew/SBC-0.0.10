@@ -740,7 +740,11 @@ function PushNotificationCard() {
   }, [isSupported, iosNotPwa]);
 
   const handleEnable = async () => {
-    if (!isSupported || !VAPID_PUBLIC_KEY) return;
+    if (!isSupported) return;
+    if (!VAPID_PUBLIC_KEY) {
+      setError("Push-notiser är inte konfigurerade på servern (VAPID-nyckel saknas). Kontakta administratören.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
