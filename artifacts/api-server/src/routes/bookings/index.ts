@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, sql } from "drizzle-orm";
 import { db, bookingsTable } from "@workspace/db";
 import { sendBookingPushNotification } from "../push";
+import { sendBookingEmail } from "../../lib/email";
 import { logger } from "../../lib/logger";
 import {
   ListBookingsQueryParams,
@@ -53,6 +54,16 @@ router.post("/bookings", async (req, res): Promise<void> => {
   const [booking] = await db.insert(bookingsTable).values(parsed.data).returning();
   sendBookingPushNotification({ name: booking.name, eventType: booking.eventType, eventDate: booking.eventDate }).catch((err: unknown) => {
     logger.error({ err }, "sendBookingPushNotification threw unexpectedly");
+  });
+  sendBookingEmail({
+    name: booking.name,
+    email: booking.email,
+    phone: booking.phone,
+    eventType: booking.eventType,
+    eventDate: booking.eventDate,
+    message: booking.message,
+  }).catch((err: unknown) => {
+    logger.error({ err }, "sendBookingEmail threw unexpectedly");
   });
   res.status(201).json(GetBookingResponse.parse(toBookingResponse(booking)));
 });

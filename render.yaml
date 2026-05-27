@@ -47,3 +47,12 @@ services:
       # Set it to the same value as VAPID_PUBLIC_KEY.
       - key: VITE_VAPID_PUBLIC_KEY
         sync: false
+
+      # ── Gmail e-postnotiser ──────────────────────────────────────────────────
+      # GMAIL_USER: din Gmail-adress (t.ex. Swebeatbox@gmail.com)
+      # GMAIL_APP_PASSWORD: App-lösenord från Google (inte ditt vanliga lösenord)
+      # Skapa App-lösenord på: myaccount.google.com → Säkerhet → App-lösenord
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
