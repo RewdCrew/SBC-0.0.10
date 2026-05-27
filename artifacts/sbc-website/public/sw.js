@@ -6,8 +6,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Swedish Beatbox Community";
   const options = {
     body: data.body || "",
-    icon: "/sbc-logo.png",
-    badge: "/sbc-logo.png",
+    icon: "/notification-icon.png",
+    badge: "/notification-icon.png",
     tag: data.tag || "sbc-notification",
     data: data.url ? { url: data.url } : {},
   };

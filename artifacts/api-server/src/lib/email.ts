@@ -2,25 +2,31 @@ import nodemailer from "nodemailer";
 import { logger } from "./logger";
 
 const GMAIL_USER = process.env.GMAIL_USER;
-const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
-
-function createTransport() {
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
-    return null;
-  }
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: GMAIL_USER,
-      pass: GMAIL_APP_PASSWORD,
-    },
-  });
-}
+// Strip spaces — Google displays App Passwords as "xxxx xxxx xxxx xxxx" but they work without spaces
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
 
 if (GMAIL_USER && GMAIL_APP_PASSWORD) {
   logger.info({ user: GMAIL_USER }, "Gmail e-post konfigurerat");
+  // Verify the connection on startup so we catch auth errors early
+  const testTransport = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+  });
+  testTransport.verify().then(() => {
+    logger.info("Gmail SMTP-anslutning verifierad");
+  }).catch((err: unknown) => {
+    logger.error({ err }, "Gmail SMTP-verifiering misslyckades — kontrollera GMAIL_USER och GMAIL_APP_PASSWORD");
+  });
 } else {
   logger.warn("GMAIL_USER eller GMAIL_APP_PASSWORD saknas — e-postnotiser inaktiverade");
+}
+
+function createTransport() {
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return null;
+  return nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+  });
 }
 
 export async function sendBookingEmail(booking: {
