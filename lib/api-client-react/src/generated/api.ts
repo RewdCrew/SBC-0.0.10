@@ -51,6 +51,7 @@ import type {
   SiteContent,
   SiteContentInput,
   SubscribePush201,
+  TestPush200,
   Video,
   VideoInput,
   VideoUpdate
@@ -285,6 +286,76 @@ export const useUnsubscribePush = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUnsubscribePushMutationOptions(options));
+    }
+
+export const getTestPushUrl = () => {
+
+
+
+
+  return `/api/push/test`
+}
+
+/**
+ * @summary Send a test push notification to all subscribers (admin auth required)
+ */
+export const testPush = async ( options?: RequestInit): Promise<TestPush200> => {
+
+  return customFetch<TestPush200>(getTestPushUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getTestPushMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testPush>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof testPush>>, TError,void, TContext> => {
+
+const mutationKey = ['testPush'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof testPush>>, void> = () => {
+
+
+          return  testPush(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TestPushMutationResult = NonNullable<Awaited<ReturnType<typeof testPush>>>
+
+    export type TestPushMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send a test push notification to all subscribers (admin auth required)
+ */
+export const useTestPush = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testPush>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof testPush>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getTestPushMutationOptions(options));
     }
 
 export const getListBookingsUrl = (params?: ListBookingsParams,) => {

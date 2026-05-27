@@ -106,4 +106,42 @@ export async function sendBookingPushNotification(booking: {
   logger.info({ sent: results.filter(r => r.status === "fulfilled").length, failed: results.filter(r => r.status === "rejected").length }, "sendBookingPushNotification complete");
 }
 
+router.post("/push/test", requireAuth, async (req, res): Promise<void> => {
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+    res.status(503).json({ error: "VAPID keys not configured" });
+    return;
+  }
+  const subs = await db.select().from(pushSubscriptionsTable);
+  logger.info({ subCount: subs.length }, "push/test: sending test notification");
+  if (subs.length === 0) {
+    res.json({ sent: 0, failed: 0 });
+    return;
+  }
+  const payload = JSON.stringify({
+    title: "Testnotis 🔔",
+    body: "Push-notiser fungerar korrekt!",
+    url: "/admin",
+    tag: "test-notification",
+  });
+  const results = await Promise.allSettled(
+    subs.map((sub) =>
+      webpush
+        .sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload)
+        .then(() => {
+          logger.info({ endpoint: sub.endpoint.slice(0, 60) }, "push/test: sent");
+        })
+        .catch(async (err: { statusCode?: number; body?: string; message?: string }) => {
+          logger.error({ statusCode: err.statusCode, message: err.message }, "push/test: failed");
+          if (err.statusCode === 410 || err.statusCode === 404) {
+            await db.delete(pushSubscriptionsTable).where(eq(pushSubscriptionsTable.endpoint, sub.endpoint));
+          }
+          throw err;
+        })
+    )
+  );
+  const sent = results.filter((r) => r.status === "fulfilled").length;
+  const failed = results.filter((r) => r.status === "rejected").length;
+  res.json({ sent, failed });
+});
+
 export default router;

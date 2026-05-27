@@ -78,6 +78,24 @@ paths:
         "204":
           description: Unsubscribed
 
+  "/push/test":
+    post:
+      operationId: testPush
+      tags: [push]
+      summary: Send a test push notification to all subscribers (admin auth required)
+      responses:
+        "200":
+          description: Test notification sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent:
+                    type: integer
+                  failed:
+                    type: integer
+
   # ── Bookings ──────────────────────────────────────────────────────────────
   /bookings:
     get:

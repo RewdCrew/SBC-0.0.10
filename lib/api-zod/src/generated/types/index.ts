@@ -41,6 +41,7 @@ export * from './seoMetadataInput';
 export * from './siteContent';
 export * from './siteContentInput';
 export * from './subscribePush201';
+export * from './testPush200';
 export * from './video';
 export * from './videoInput';
 export * from './videoUpdate';

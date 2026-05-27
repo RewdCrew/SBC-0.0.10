@@ -37,6 +37,15 @@ export const UnsubscribePushBody = zod.object({
 
 
 /**
+ * @summary Send a test push notification to all subscribers (admin auth required)
+ */
+export const TestPushResponse = zod.object({
+  "sent": zod.number().optional(),
+  "failed": zod.number().optional()
+})
+
+
+/**
  * @summary List all bookings (admin)
  */
 export const ListBookingsQueryParams = zod.object({

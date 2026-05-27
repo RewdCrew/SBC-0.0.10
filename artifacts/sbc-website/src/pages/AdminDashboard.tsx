@@ -15,6 +15,7 @@ import {
   useGetAnalyticsStats,
   useSubscribePush,
   useUnsubscribePush,
+  useTestPush,
   useListReviews,
   useListPendingReviews,
   useApproveReview,
@@ -721,8 +722,10 @@ function PushNotificationCard() {
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<string | null>(null);
   const subscribeMutation = useSubscribePush();
   const unsubscribeMutation = useUnsubscribePush();
+  const testPushMutation = useTestPush();
 
   const swSupported = "serviceWorker" in navigator && "PushManager" in window;
   const notifSupported = permission !== "unsupported";
@@ -862,15 +865,34 @@ function PushNotificationCard() {
           Du har blockerat notiser för den här sidan. Ändra det i webbläsarens inställningar och ladda om sidan.
         </p>
       ) : subscribed ? (
-        <button
-          type="button"
-          onClick={handleDisable}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold hover:bg-secondary transition-colors disabled:opacity-50"
-        >
-          <BellOff className="h-3.5 w-3.5" />
-          {loading ? "Avaktiverar..." : "Stäng av notiser"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleDisable}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold hover:bg-secondary transition-colors disabled:opacity-50"
+          >
+            <BellOff className="h-3.5 w-3.5" />
+            {loading ? "Avaktiverar..." : "Stäng av notiser"}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              setTestResult(null);
+              try {
+                const result = await testPushMutation.mutateAsync();
+                setTestResult(`Skickad till ${result.sent} enhet${result.sent !== 1 ? "er" : ""}${result.failed ? `, ${result.failed} misslyckades` : ""}.`);
+              } catch {
+                setTestResult("Misslyckades – kontrollera loggarna på Render.");
+              }
+            }}
+            disabled={testPushMutation.isPending}
+            className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-xs font-semibold hover:bg-secondary transition-colors disabled:opacity-50"
+          >
+            <Bell className="h-3.5 w-3.5" />
+            {testPushMutation.isPending ? "Skickar..." : "Skicka testnotis"}
+          </button>
+        </div>
       ) : (
         <button
           type="button"
@@ -881,6 +903,9 @@ function PushNotificationCard() {
           <Bell className="h-3.5 w-3.5" />
           {loading ? "Aktiverar..." : "Aktivera notiser"}
         </button>
+      )}
+      {testResult && (
+        <p className="text-xs text-muted-foreground mt-2">{testResult}</p>
       )}
     </div>
   );

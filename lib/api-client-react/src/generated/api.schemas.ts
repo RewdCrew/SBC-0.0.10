@@ -363,6 +363,11 @@ export type SubscribePush201 = {
   ok?: boolean;
 };
 
+export type TestPush200 = {
+  sent?: number;
+  failed?: number;
+};
+
 export type ListBookingsParams = {
 status?: string;
 eventType?: string;
