@@ -131,7 +131,7 @@ router.post("/push/test", requireAuth, async (req, res): Promise<void> => {
           logger.info({ endpoint: sub.endpoint.slice(0, 60) }, "push/test: sent");
         })
         .catch(async (err: { statusCode?: number; body?: string; message?: string }) => {
-          logger.error({ statusCode: err.statusCode, message: err.message }, "push/test: failed");
+          logger.error({ statusCode: err.statusCode, body: err.body, message: err.message, endpoint: sub.endpoint.slice(0, 60) }, "push/test: failed");
           if (err.statusCode === 410 || err.statusCode === 404) {
             await db.delete(pushSubscriptionsTable).where(eq(pushSubscriptionsTable.endpoint, sub.endpoint));
           }
